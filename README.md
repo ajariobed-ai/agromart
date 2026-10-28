@@ -35,6 +35,7 @@ npm start       # serve the production build
 ```
 app/
   globals.css     Global Tailwind layers, focus styles, reduced-motion handling
+  icon.svg        Original favicon mark
   layout.tsx      Root layout and page metadata
   page.tsx        Landing page composition + skip link
 components/

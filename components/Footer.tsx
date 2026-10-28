@@ -60,7 +60,7 @@ export default function Footer() {
               <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900">
                 Coming later
               </h2>
-              <ul className="mt-4 space-y-3 text-sm text-gray-400">
+              <ul className="mt-4 space-y-3 text-sm text-gray-500">
                 <li>Store stock browsing</li>
                 <li>Pickup reservations</li>
                 <li>Farmer produce listings</li>
