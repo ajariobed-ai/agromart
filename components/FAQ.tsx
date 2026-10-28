@@ -1,0 +1,169 @@
+'use client'
+
+import React, { useState } from 'react'
+
+type FaqItem = {
+  question: string
+  answer: React.ReactNode
+}
+
+const faqs: FaqItem[] = [
+  {
+    question: 'What is Argomart?',
+    answer: (
+      <>
+        Argomart is a planned agricultural marketplace for Nigeria that brings together
+        three groups: farmers, buyers, and agricultural stores. The goal is a single place
+        to check store stock before travelling, reserve items for pickup, and discover
+        produce that farmers have listed for sale. Only this landing page exists today;
+        the marketplace itself is still being built.
+      </>
+    ),
+  },
+  {
+    question: 'How do store reservations work?',
+    answer: (
+      <>
+        A reservation is a request for a store to hold specific items for you. You would
+        choose items from a store&apos;s listing, place a reservation, and collect them at
+        the store within the reservation window. Reservations are not available yet —
+        this is the intended flow and will be built in a later step.
+      </>
+    ),
+  },
+  {
+    question: 'What happens to a reservation after 24 hours?',
+    answer: (
+      <>
+        A reservation is intended to last <strong>24 hours</strong>. If the items are not
+        collected within that window, the reservation is expected to expire and the items
+        return to the store&apos;s available stock. Where a deposit was paid, it may be
+        forfeited when pickup is missed. The final rules will be set out in the published
+        reservation policy before the feature goes live.
+      </>
+    ),
+  },
+  {
+    question: 'How are reservation deposits handled?',
+    answer: (
+      <>
+        A deposit is intended to secure a reservation and is <strong>deducted from the
+        price of the item when you collect it</strong>, so it is not an extra charge on
+        top of the price. The deposit amount or percentage has not been decided and is
+        not published yet. No payments are processed on this site today.
+      </>
+    ),
+  },
+  {
+    question: 'How can farmers sell produce?',
+    answer: (
+      <>
+        Farmers will be able to list produce for sale through a seller flow that is still
+        to be built. That flow — including how listings are reviewed, priced and
+        fulfilled — is <strong>not implemented yet</strong>. You can register interest
+        through the contact form below and choose &ldquo;Farmer produce listing&rdquo; as
+        the enquiry type. Submitting the form does not create a listing or an account.
+      </>
+    ),
+  },
+  {
+    question: 'Can a farmer register without an email address?',
+    answer: (
+      <>
+        Phone-first registration is something we plan to support, because many farmers
+        rely on a mobile phone rather than email. Registration of any kind is not
+        available yet, and no SMS sign-up works today. The exact requirements will be
+        confirmed when accounts are built; email will not be assumed to be mandatory.
+      </>
+    ),
+  },
+  {
+    question: 'How can a store ask to join Argomart?',
+    answer: (
+      <>
+        Use the contact form below and select <strong>Store partnership</strong> as the
+        enquiry type, then describe your store and location. The form is currently a
+        prototype that does not send or store messages, so treat it as a preview of the
+        intended process. Store onboarding itself is not open yet.
+      </>
+    ),
+  },
+]
+
+export default function FAQ() {
+  const [openIndex, setOpenIndex] = useState<number | null>(0)
+
+  return (
+    <section id="faq" className="scroll-mt-20 bg-white py-16 sm:py-24">
+      <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+        <div className="text-center">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-700">
+            FAQ
+          </h2>
+          <p className="mt-3 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+            Frequently asked questions
+          </p>
+          <p className="mt-4 text-lg text-gray-600">
+            What Argomart is, how reservations are meant to work, and what is not ready yet.
+          </p>
+        </div>
+
+        <div className="mt-10 divide-y divide-gray-200 overflow-hidden rounded-2xl border border-gray-200 bg-white">
+          {faqs.map((faq, index) => {
+            const isOpen = openIndex === index
+            return (
+              <div key={faq.question}>
+                <h3>
+                  <button
+                    type="button"
+                    id={`faq-trigger-${index}`}
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-panel-${index}`}
+                    onClick={() => setOpenIndex(isOpen ? null : index)}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left text-base font-semibold text-gray-900 transition hover:bg-gray-50 sm:px-6"
+                  >
+                    <span>{faq.question}</span>
+                    <span
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition ${
+                        isOpen
+                          ? 'rotate-180 border-brand-200 bg-brand-50 text-brand-700'
+                          : 'border-gray-200 text-gray-500'
+                      }`}
+                      aria-hidden="true"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-4 w-4"
+                      >
+                        <path d="M6 9l6 6 6-6" />
+                      </svg>
+                    </span>
+                  </button>
+                </h3>
+                <div
+                  id={`faq-panel-${index}`}
+                  role="region"
+                  aria-labelledby={`faq-trigger-${index}`}
+                  hidden={!isOpen}
+                  className="px-5 pb-5 text-sm leading-relaxed text-gray-600 sm:px-6"
+                >
+                  {faq.answer}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+
+        <p className="mt-6 text-center text-xs text-gray-500">
+          Policies described here are indicative. The published reservation policy will
+          govern once reservations are released.
+        </p>
+      </div>
+    </section>
+  )
+}
