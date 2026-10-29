@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import AuthLayout from '@/components/auth/AuthLayout'
 import LoginForm from '@/components/auth/LoginForm'
-import SetupNotice from '@/components/app/SetupNotice'
+import Alert from '@/components/ui/Alert'
 import { safeNextPath } from '@/lib/auth/redirect'
 import { getCurrentUser } from '@/lib/auth/session'
 import { isSupabaseConfigured } from '@/lib/supabase/config'
@@ -23,10 +23,6 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<{ next?: string | string[]; error?: string | string[] }>
 }) {
-  if (!isSupabaseConfigured()) {
-    return <SetupNotice />
-  }
-
   const params = await searchParams
   const nextValue = Array.isArray(params.next) ? params.next[0] : params.next
   const errorValue = Array.isArray(params.error) ? params.error[0] : params.error
@@ -41,6 +37,12 @@ export default async function LoginPage({
       subtitle="Use the email address and password you signed up with. Phone/SMS login is not available yet."
       footer="Sessions expire for your security. If that happens, log in again."
     >
+      {!isSupabaseConfigured() && (
+        <Alert variant="info" className="mb-5">
+          Login is not connected yet. Add your Supabase project URL and anon key to{' '}
+          <code className="font-mono text-xs">.env.local</code>, then restart the app.
+        </Alert>
+      )}
       <LoginForm
         nextPath={nextPath}
         notice={errorValue ? notices[errorValue] : undefined}

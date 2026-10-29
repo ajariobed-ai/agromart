@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import AuthLayout from '@/components/auth/AuthLayout'
 import SignupForm from '@/components/auth/SignupForm'
-import SetupNotice from '@/components/app/SetupNotice'
+import Alert from '@/components/ui/Alert'
 import { getCurrentUser } from '@/lib/auth/session'
 import { isSupabaseConfigured } from '@/lib/supabase/config'
 
@@ -11,10 +11,6 @@ export const metadata: Metadata = {
 }
 
 export default async function SignupPage() {
-  if (!isSupabaseConfigured()) {
-    return <SetupNotice />
-  }
-
   const user = await getCurrentUser()
   if (user) redirect('/app')
 
@@ -24,6 +20,12 @@ export default async function SignupPage() {
       subtitle="Farmers and buyers use one account. Store staff accounts are created by an Argomart administrator, not from this page."
       footer="By creating an account you agree that this is a development build; policies are not final yet."
     >
+      {!isSupabaseConfigured() && (
+        <Alert variant="info" className="mb-5">
+          Account creation is not connected yet. Add your Supabase project URL and anon key to{' '}
+          <code className="font-mono text-xs">.env.local</code>, then restart the app.
+        </Alert>
+      )}
       <SignupForm />
     </AuthLayout>
   )
