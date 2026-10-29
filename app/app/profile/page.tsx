@@ -34,13 +34,17 @@ export default async function ProfilePage() {
           <div>
             <dt className="font-semibold text-gray-500">Account type</dt>
             <dd className="mt-1 text-gray-900">
-              {profile.role === 'staff' ? 'Store staff' : 'Farmer'}
+              {profile.role === 'owner'
+                ? 'Store owner'
+                : profile.role === 'staff'
+                  ? 'Store staff'
+                  : 'Farmer'}
             </dd>
           </div>
         </dl>
         <p className="mt-4 text-xs leading-relaxed text-gray-500">
           Your email, role and store assignment cannot be changed here. Email changes need
-          Supabase confirmation; roles and store assignments are handled by an
+          Neon Auth confirmation; roles and store assignments are handled by an
           administrator.
         </p>
       </div>

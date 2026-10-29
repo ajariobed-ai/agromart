@@ -60,59 +60,59 @@ const icons: ReactNode[] = [
 const copy = {
   en: {
     label: 'How it works',
-    heading: 'Three steps, no wasted trips',
+    heading: 'A simpler way to meet the harvest',
     subtitle:
-      'Argomart is being built so farmers and buyers can plan around real store availability instead of guesswork.',
+      'Create an account to explore fresh produce or share what you grow with people looking for it.',
     steps: [
       {
         number: '1',
-        title: 'Check stock',
+        title: 'Create an account',
         description:
-          'See what a partner store currently lists as available before you spend money on transport.',
+          'Join as a buyer or farmer and make a profile for the Argomart marketplace.',
       },
       {
         number: '2',
-        title: 'Reserve items',
+        title: 'Explore produce',
         description:
-          'Put a 24-hour hold on what you need so it is set aside for collection at the store.',
+          'Browse farmer listings with prices and availability in one place.',
       },
       {
         number: '3',
-        title: 'Discover or sell produce',
+        title: 'Share your harvest',
         description:
-          'Buyers find produce listed by farmers, and farmers get another route to reach buyers.',
+          'Farmers can add produce and update a listing when availability changes.',
       },
     ] as StepCopy[],
     note:
-      'Stock browsing is live for registered users. Pickup reservations and produce listings are still being built — those steps describe the intended flow, not features you can use today.',
+      'Argomart is an early marketplace build. Checkout and payment verification are not available yet.',
   },
   pidgin: {
     label: 'How e work',
-    heading: 'Three steps, no waste trip',
+    heading: 'Make market connection easier',
     subtitle:
-      'We dey build Argomart so farmers and buyers go fit plan with real store stock, no guesswork.',
+      'Create account to find fresh produce or show people wetin you grow.',
     steps: [
       {
         number: '1',
-        title: 'Check stock',
+        title: 'Create account',
         description:
-          'See wetin partner store get for stock before you spend money on transport.',
+          'Join as buyer or farmer and set up your Argomart profile.',
       },
       {
         number: '2',
-        title: 'Reserve items',
+        title: 'Find produce',
         description:
-          'Hold am for 24 hours so dem go keep am for you for the store.',
+          'Browse farmer listings, prices and wetin dey available.',
       },
       {
         number: '3',
-        title: 'Find or sell produce',
+        title: 'Share your harvest',
         description:
-          'Buyers go find produce wey farmers list, and farmers go get another way to reach buyers.',
+          'Farmers fit add produce and update their listing when things change.',
       },
     ] as StepCopy[],
     note:
-      'Stock browsing dey live for registered users. Pickup reservation and produce listing still dey build — those steps na the plan, no be feature you can use today.',
+      'Argomart still dey early stage. Checkout and payment check no dey ready yet.',
   },
 } as const
 
@@ -121,13 +121,13 @@ export default function HowItWorks() {
   const text = copy[language]
 
   return (
-    <section id="how-it-works" className="scroll-mt-20 bg-white py-16 sm:py-24">
+    <section id="how-it-works" className="scroll-mt-20 bg-[#F6F5EF] py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-700">
             {text.label}
           </h2>
-          <p className="mt-3 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+          <p className="mt-3 font-editorial text-4xl font-light tracking-tight text-gray-900 sm:text-5xl">
             {text.heading}
           </p>
           <p className="mt-4 text-lg text-gray-600">{text.subtitle}</p>
@@ -137,17 +137,17 @@ export default function HowItWorks() {
           {text.steps.map((step, index) => (
             <li
               key={step.number}
-              className="relative rounded-2xl border border-gray-200 bg-gray-50 p-6 sm:p-8"
+              className="relative rounded-[18px] bg-white p-6 shadow-[0_10px_35px_rgba(15,79,62,0.07)] sm:p-8"
             >
               <div className="flex items-center justify-between">
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#B8D2EC]/50 text-brand-700">
                   {icons[index]}
                 </span>
-                <span className="text-3xl font-bold text-gray-300" aria-hidden="true">
+                <span className="font-editorial text-3xl font-light text-brand-700/45" aria-hidden="true">
                   {step.number}
                 </span>
               </div>
-              <h3 className="mt-6 text-xl font-bold text-gray-900">{step.title}</h3>
+              <h3 className="mt-6 text-xl font-semibold text-gray-900">{step.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-gray-600">
                 {step.description}
               </p>

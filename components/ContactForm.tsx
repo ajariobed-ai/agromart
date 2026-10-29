@@ -181,19 +181,19 @@ export default function ContactForm() {
     }`
 
   return (
-    <section id="contact" className="scroll-mt-20 bg-gray-50 py-16 sm:py-24">
+    <section id="contact" className="scroll-mt-20 bg-white py-20 sm:py-28">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-700">
             {text.label}
           </h2>
-          <p className="mt-3 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+          <p className="mt-3 font-editorial text-4xl font-light tracking-tight text-gray-900 sm:text-5xl">
             {text.heading}
           </p>
           <p className="mt-4 text-lg text-gray-600">{text.subtitle}</p>
         </div>
 
-        <div className="mt-10 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="mt-10 rounded-[18px] bg-[#F6F5EF] p-6 shadow-[0_10px_35px_rgba(15,79,62,0.06)] sm:p-8">
           {submitted ? (
             <div
               role="status"
@@ -361,7 +361,7 @@ export default function ContactForm() {
 
               <button
                 type="submit"
-                className="mt-6 w-full rounded-xl bg-brand-600 px-6 py-3.5 text-base font-semibold text-white shadow-sm transition hover:bg-brand-700 sm:w-auto sm:px-8"
+                className="mt-6 min-h-12 w-full rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-brand-700 sm:w-auto sm:px-8"
               >
                 {text.submit}
               </button>

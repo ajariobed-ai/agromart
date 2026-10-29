@@ -8,7 +8,7 @@
  * this one without touching call sites.
  */
 
-export type UserRole = 'farmer' | 'staff'
+export type UserRole = 'farmer' | 'staff' | 'owner'
 
 export type StoreRow = {
   id: string

@@ -4,7 +4,7 @@ import AppShell from '@/components/app/AppShell'
 import RoleRecovery from '@/components/app/RoleRecovery'
 import SetupNotice from '@/components/app/SetupNotice'
 import { getCurrentProfile, getCurrentUser, isUserRole } from '@/lib/auth/session'
-import { isSupabaseConfigured } from '@/lib/supabase/config'
+import { isNeonAuthConfigured } from '@/src/server/auth'
 
 export const metadata: Metadata = {
   title: 'Dashboard — Argomart',
@@ -18,7 +18,7 @@ export default async function AppLayout({
 }: {
   children: React.ReactNode
 }) {
-  if (!isSupabaseConfigured()) {
+  if (!isNeonAuthConfigured() || !process.env.DATABASE_URL) {
     return <SetupNotice compact />
   }
 

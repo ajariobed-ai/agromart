@@ -4,8 +4,7 @@ import AuthLayout from '@/components/auth/AuthLayout'
 import LoginForm from '@/components/auth/LoginForm'
 import Alert from '@/components/ui/Alert'
 import { safeNextPath } from '@/lib/auth/redirect'
-import { getCurrentUser } from '@/lib/auth/session'
-import { isSupabaseConfigured } from '@/lib/supabase/config'
+import { getNeonAuth, isNeonAuthConfigured } from '@/src/server/auth'
 
 export const metadata: Metadata = {
   title: 'Log in — Argomart',
@@ -15,7 +14,7 @@ const notices: Record<string, string> = {
   'link-expired':
     'That confirmation link is invalid or has expired. Try logging in, or create the account again if it was never confirmed.',
   'not-configured':
-    'The Supabase project is not connected yet, so sign-in cannot complete.',
+    'Neon Auth is not connected yet, so sign-in cannot complete.',
 }
 
 export default async function LoginPage({
@@ -28,8 +27,11 @@ export default async function LoginPage({
   const errorValue = Array.isArray(params.error) ? params.error[0] : params.error
   const nextPath = safeNextPath(nextValue)
 
-  const user = await getCurrentUser()
-  if (user) redirect(nextPath)
+  const neonConfigured = isNeonAuthConfigured()
+  if (neonConfigured) {
+    const { data } = await getNeonAuth().getSession()
+    if (data?.user) redirect(nextPath)
+  }
 
   return (
     <AuthLayout
@@ -37,9 +39,9 @@ export default async function LoginPage({
       subtitle="Use the email address and password you signed up with. Phone/SMS login is not available yet."
       footer="Sessions expire for your security. If that happens, log in again."
     >
-      {!isSupabaseConfigured() && (
+      {!neonConfigured && (
         <Alert variant="info" className="mb-5">
-          Login is not connected yet. Add your Supabase project URL and anon key to{' '}
+          Login is not connected yet. Add the Neon Auth URL and a cookie secret of at least 32 characters to{' '}
           <code className="font-mono text-xs">.env.local</code>, then restart the app.
         </Alert>
       )}

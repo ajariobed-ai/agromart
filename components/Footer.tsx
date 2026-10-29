@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Logo from './Logo'
 import Modal from './Modal'
 import { useLanguage } from '@/components/language/LanguageProvider'
+import { useLandingAuth } from '@/components/auth/LandingAuthProvider'
 
 type LegalPage = 'Privacy Policy' | 'Terms of Service' | 'Reservation Policy'
 
@@ -17,7 +18,7 @@ const legalPages: LegalPage[] = [
 const copy = {
   en: {
     description:
-      'An agricultural marketplace for farmers, buyers and stores in Nigeria. Check live store stock, and follow reservations and produce listings as they are built.',
+      'A produce marketplace connecting farmers and buyers in Nigeria.',
     navigation: 'Footer navigation',
     explore: 'Explore',
     home: 'Home',
@@ -26,22 +27,22 @@ const copy = {
     faq: 'FAQ',
     contact: 'Contact',
     account: 'Log in / create account',
-    comingLater: 'Coming later',
+    comingLater: 'In progress',
     reservations: 'Pickup reservations',
     deposits: 'Deposits and payments',
-    produce: 'Farmer produce listings',
+    produce: 'Online checkout',
     sms: 'SMS / phone sign-in',
     partnerships: 'Store partnerships',
     legal: 'Legal',
     placeholder: 'Placeholder',
     rights: 'All rights reserved.',
-    step: 'Step 2 — accounts, roles and live store stock.',
+    step: 'Fresh produce, closer to home.',
     modalDescription: (page: LegalPage) =>
       `This ${page.toLowerCase()} has not been written yet. It is a placeholder link; the final document will be published before reservations, deposits or payments are introduced.`,
   },
   pidgin: {
     description:
-      'Agric marketplace for farmers, buyers and stores for Nigeria. Check live store stock, and follow reservation and produce listing as we dey build dem.',
+      'Produce marketplace wey join farmers and buyers for Nigeria.',
     navigation: 'Footer links',
     explore: 'Explore',
     home: 'Home',
@@ -53,13 +54,13 @@ const copy = {
     comingLater: 'Dey come',
     reservations: 'Pickup reservation',
     deposits: 'Deposit and payment',
-    produce: 'Farmer produce listing',
+    produce: 'Online checkout',
     sms: 'SMS / phone sign-in',
     partnerships: 'Store partnership',
     legal: 'Legal',
     placeholder: 'Never write',
     rights: 'All rights reserved.',
-    step: 'Step 2 — account, role and live store stock.',
+    step: 'Fresh produce, closer to home.',
     modalDescription: (page: LegalPage) =>
       `This ${page.toLowerCase()} never write yet. Na placeholder link; final document go publish before reservation, deposit or payment start.`,
   },
@@ -67,16 +68,17 @@ const copy = {
 
 export default function Footer() {
   const { language } = useLanguage()
+  const { openAuth } = useLandingAuth()
   const [legalPage, setLegalPage] = useState<LegalPage | null>(null)
   const text = copy[language]
 
   return (
     <>
-      <footer className="border-t border-gray-200 bg-white text-gray-600">
+      <footer className="bg-brand-800 text-white/75 [&_a:hover]:text-white [&_a]:text-white/75 [&_button:hover]:text-white [&_button]:text-white/75 [&_h2]:text-white [&_p]:text-white/65">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
           <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
             <div className="sm:col-span-2 lg:col-span-1">
-              <Logo />
+              <Logo className="[&>span:first-child]:bg-white/15 [&>span:first-child]:text-white [&>span:last-child>span:first-child]:text-white [&>span:last-child>span:last-child]:text-white/65" />
               <p className="mt-4 max-w-xs text-sm leading-relaxed text-gray-500">
                 {text.description}
               </p>
@@ -113,9 +115,13 @@ export default function Footer() {
                   </a>
                 </li>
                 <li>
-                  <Link href="/login" className="transition hover:text-brand-700">
+                  <button
+                    type="button"
+                    onClick={() => openAuth('login')}
+                    className="inline-flex min-h-12 items-center transition hover:text-brand-700"
+                  >
                     {text.account}
-                  </Link>
+                  </button>
                 </li>
               </ul>
             </nav>
@@ -160,7 +166,7 @@ export default function Footer() {
             </div>
           </div>
 
-          <div className="mt-12 flex flex-col gap-2 border-t border-gray-200 pt-6 text-xs text-gray-500 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-12 flex flex-col gap-2 border-t border-white/15 pt-6 text-xs text-white/65 sm:flex-row sm:items-center sm:justify-between">
             <p>
               © {new Date().getFullYear()} Argomart. {text.rights}
             </p>

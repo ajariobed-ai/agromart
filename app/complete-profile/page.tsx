@@ -6,7 +6,6 @@ import Alert from '@/components/ui/Alert'
 import ProfileForm from '@/components/auth/ProfileForm'
 import { signOutAction } from '@/lib/auth/actions'
 import { getCurrentProfile, isUserRole, requireUser } from '@/lib/auth/session'
-import { isNigerianState } from '@/lib/nigeria-states'
 
 export const metadata: Metadata = {
   title: 'Complete your profile — Argomart',
@@ -20,14 +19,7 @@ export default async function CompleteProfilePage() {
     redirect('/app')
   }
 
-  const metadataName =
-    typeof user.user_metadata?.full_name === 'string' ? user.user_metadata.full_name : ''
-  const metadataPhone =
-    typeof user.user_metadata?.phone === 'string' ? user.user_metadata.phone : ''
-  const metadataState =
-    typeof user.user_metadata?.state === 'string' && isNigerianState(user.user_metadata.state)
-      ? user.user_metadata.state
-      : ''
+  const metadataName = typeof user.name === 'string' ? user.name : ''
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -61,8 +53,8 @@ export default async function CompleteProfilePage() {
           <ProfileForm
             mode="complete"
             initialFullName={profile?.full_name || metadataName}
-            initialPhone={profile?.phone || metadataPhone}
-            initialState={profile?.state || metadataState}
+            initialPhone={profile?.phone || ''}
+            initialState={profile?.state || ''}
           />
         </div>
 

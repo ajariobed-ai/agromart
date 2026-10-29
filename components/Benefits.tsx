@@ -69,63 +69,63 @@ const icons: ReactNode[] = [
 const copy = {
   en: {
     label: 'Benefits',
-    heading: 'Less guesswork for everyone in the chain',
+    heading: 'A closer connection from farm to table',
     subtitle:
-      'Store stock is live today; pickup reservations and farmer produce are being built.',
+      'A shared place for buyers to discover produce and farmers to reach new customers.',
     items: [
       {
-        title: 'Check availability before travelling',
+        title: 'Discover what is in season',
         description:
-          'See what a store lists as available first, so a long trip is not wasted on an item that has run out.',
+          'Browse produce listings from farmers and see the quantity and price they have shared.',
       },
       {
-        title: 'Reserve items for pickup',
+        title: 'Know the details upfront',
         description:
-          'Ask a store to hold the items you need for 24 hours, with a deposit that is deducted from the price on collection.',
+          'Each listing includes a location, quantity and price to help you decide what fits your needs.',
       },
       {
-        title: 'Discover produce from farmers',
+        title: 'Share your harvest',
         description:
-          'Find produce that farmers have listed for sale, instead of relying only on what happens to be at a nearby market.',
+          'Farmers can publish what is ready and make changes as their available quantity shifts.',
       },
       {
-        title: 'Give farmers another way to reach buyers',
+        title: 'Grow beyond the farm gate',
         description:
-          'Produce listings give farmers a second route to buyers beyond farm-gate sales and local middlemen.',
+          'Put your produce in front of more buyers with a simple online listing.',
       },
     ] as BenefitCopy[],
     note:
-      'Browse live stock from your dashboard today. Reservation holds, deposits and produce listings are planned for later steps.',
+      'Argomart is an early marketplace build. Payment and checkout features are not available yet.',
   },
   pidgin: {
     label: 'Wetin you gain',
-    heading: 'Less guesswork for everybody',
+    heading: 'Bring farm and market closer',
     subtitle:
-      'Store stock dey live today; pickup reservation and farmer produce dey build.',
+      'One place where buyers fit find produce and farmers fit reach new customers.',
     items: [
       {
-        title: 'Check wetin dey before you travel',
+        title: 'Find wetin season bring',
         description:
-          'See wetin store talk say e get first, so long trip no go waste on item wey don finish.',
+          'Browse farmer listings and see quantity and price wey dem share.',
       },
       {
-        title: 'Reserve items for pickup',
+        title: 'Know the details first',
         description:
-          'Ask store to hold wetin you need for 24 hours, with deposit wey dem go remove from the price when you collect.',
+          'Each listing show location, quantity and price to help you choose wetin fit you.',
       },
       {
-        title: 'Find produce from farmers',
+        title: 'Share your harvest',
         description:
-          'Find produce wey farmers list for sale, instead of relying only on wetin dey nearby market.',
+          'Farmers fit post wetin ready and update am as quantity dey change.',
       },
       {
-        title: 'Give farmers another way to reach buyers',
+        title: 'Grow past farm gate',
         description:
-          'Produce listing give farmers second route to buyers beyond farm-gate sales and local middlemen.',
+          'Show your produce to more buyers with one simple online listing.',
       },
     ] as BenefitCopy[],
     note:
-      'Browse live stock from your dashboard today. Reservation hold, deposit and produce listing na for later steps.',
+      'Argomart still dey early stage. Payment and checkout no dey ready yet.',
   },
 } as const
 
@@ -134,13 +134,13 @@ export default function Benefits() {
   const text = copy[language]
 
   return (
-    <section id="benefits" className="scroll-mt-20 bg-gray-50 py-16 sm:py-24">
+    <section id="benefits" className="scroll-mt-20 bg-white py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-700">
             {text.label}
           </h2>
-          <p className="mt-3 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+          <p className="mt-3 font-editorial text-4xl font-light tracking-tight text-gray-900 sm:text-5xl">
             {text.heading}
           </p>
           <p className="mt-4 text-lg text-gray-600">{text.subtitle}</p>
@@ -150,12 +150,12 @@ export default function Benefits() {
           {text.items.map((benefit, index) => (
             <li
               key={benefit.title}
-              className="flex h-full flex-col rounded-2xl border border-gray-200 bg-white p-6 shadow-sm"
+              className="flex h-full flex-col rounded-[18px] bg-[#F6F5EF] p-6 shadow-[0_10px_35px_rgba(15,79,62,0.06)] sm:p-7"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#B8D2EC]/55 text-brand-700">
                 {icons[index]}
               </span>
-              <h3 className="mt-5 text-base font-bold text-gray-900">{benefit.title}</h3>
+              <h3 className="mt-5 text-base font-semibold text-gray-900">{benefit.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-gray-600">
                 {benefit.description}
               </p>

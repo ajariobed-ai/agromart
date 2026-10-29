@@ -5,7 +5,7 @@ import { useActionState, useState } from 'react'
 import Alert from '@/components/ui/Alert'
 import Field, { inputClass, labelClass } from '@/components/ui/Field'
 import SubmitButton from '@/components/ui/SubmitButton'
-import { signUpAction } from '@/lib/auth/actions'
+import { signUpMarketplaceUser } from '@/src/server/auth-actions'
 import { NIGERIAN_STATES } from '@/lib/nigeria-states'
 import { validateSignup } from '@/lib/validation/auth'
 import { idleFormState } from '@/lib/validation/form'
@@ -19,8 +19,12 @@ const initialValues = {
   confirmPassword: '',
 }
 
-export default function SignupForm() {
-  const [state, formAction] = useActionState(signUpAction, idleFormState)
+export default function SignupForm({
+  onLoginRequest,
+}: {
+  onLoginRequest?: () => void
+}) {
+  const [state, formAction] = useActionState(signUpMarketplaceUser, idleFormState)
   const [values, setValues] = useState(initialValues)
   const [clientErrors, setClientErrors] = useState<Record<string, string>>({})
 
@@ -48,9 +52,15 @@ export default function SignupForm() {
         <Alert variant="success">{state.message}</Alert>
         <p className="text-sm text-gray-600">
           Already confirmed?{' '}
-          <Link href="/login" className="font-semibold text-brand-700 underline-offset-2 hover:underline">
-            Log in
-          </Link>
+          {onLoginRequest ? (
+            <button type="button" onClick={onLoginRequest} className="min-h-12 px-1 font-semibold text-brand-700 underline-offset-2 hover:underline">
+              Log in
+            </button>
+          ) : (
+            <Link href="/login" className="font-semibold text-brand-700 underline-offset-2 hover:underline">
+              Log in
+            </Link>
+          )}
           .
         </p>
       </div>
@@ -196,9 +206,15 @@ export default function SignupForm() {
 
       <p className="text-center text-sm text-gray-600">
         Already have an account?{' '}
-        <Link href="/login" className="font-semibold text-brand-700 underline-offset-2 hover:underline">
-          Log in
-        </Link>
+        {onLoginRequest ? (
+          <button type="button" onClick={onLoginRequest} className="min-h-12 px-1 font-semibold text-brand-700 underline-offset-2 hover:underline">
+            Log in
+          </button>
+        ) : (
+          <Link href="/login" className="font-semibold text-brand-700 underline-offset-2 hover:underline">
+            Log in
+          </Link>
+        )}
       </p>
     </form>
   )

@@ -23,6 +23,15 @@ export function formatNaira(amount: number): string {
     : nairaWithKobo.format(amount)
 }
 
+/** Formats integer kobo without converting through floating point. */
+export function formatKobo(value: string | bigint): string {
+  const kobo = typeof value === 'bigint' ? value : BigInt(value)
+  const whole = kobo / BigInt(100)
+  const fraction = kobo % BigInt(100)
+  const formatted = `₦${whole.toLocaleString('en-NG')}`
+  return fraction === BigInt(0) ? formatted : `${formatted}.${fraction.toString().padStart(2, '0')}`
+}
+
 const dateFormatter = new Intl.DateTimeFormat('en-NG', {
   day: 'numeric',
   month: 'short',

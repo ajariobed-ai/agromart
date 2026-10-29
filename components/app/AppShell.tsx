@@ -18,6 +18,7 @@ type AppShellProps = {
 const roleLabel: Record<UserRole, string> = {
   farmer: 'Farmer',
   staff: 'Store staff',
+  owner: 'Store owner',
 }
 
 export default function AppShell({

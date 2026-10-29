@@ -3,16 +3,18 @@ import { redirect } from 'next/navigation'
 import AuthLayout from '@/components/auth/AuthLayout'
 import SignupForm from '@/components/auth/SignupForm'
 import Alert from '@/components/ui/Alert'
-import { getCurrentUser } from '@/lib/auth/session'
-import { isSupabaseConfigured } from '@/lib/supabase/config'
+import { getNeonAuth, isNeonAuthConfigured } from '@/src/server/auth'
 
 export const metadata: Metadata = {
   title: 'Create an account — Argomart',
 }
 
 export default async function SignupPage() {
-  const user = await getCurrentUser()
-  if (user) redirect('/app')
+  const neonConfigured = isNeonAuthConfigured()
+  if (neonConfigured) {
+    const { data } = await getNeonAuth().getSession()
+    if (data?.user) redirect('/app')
+  }
 
   return (
     <AuthLayout
@@ -20,9 +22,9 @@ export default async function SignupPage() {
       subtitle="Farmers and buyers use one account. Store staff accounts are created by an Argomart administrator, not from this page."
       footer="By creating an account you agree that this is a development build; policies are not final yet."
     >
-      {!isSupabaseConfigured() && (
+      {!neonConfigured && (
         <Alert variant="info" className="mb-5">
-          Account creation is not connected yet. Add your Supabase project URL and anon key to{' '}
+          Account creation is not connected yet. Add the Neon Auth URL and a cookie secret of at least 32 characters to{' '}
           <code className="font-mono text-xs">.env.local</code>, then restart the app.
         </Alert>
       )}

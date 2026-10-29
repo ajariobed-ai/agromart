@@ -18,7 +18,7 @@ export default function RoleRecovery() {
           We could not confirm your account role
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-gray-600">
-          Your profile does not have a valid farmer or staff role, so the dashboard cannot
+          Your profile does not have a valid farmer, staff or owner role, so the dashboard cannot
           open. This is not something you can change yourself.
         </p>
 

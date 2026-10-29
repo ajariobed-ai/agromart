@@ -2,85 +2,64 @@
 
 import Link from 'next/link'
 import Logo from './Logo'
+import { useLandingAuth } from '@/components/auth/LandingAuthProvider'
 import { useLanguage } from '@/components/language/LanguageProvider'
 
-/**
- * Sticky site header. The language switch changes the landing-page copy and
- * stores the choice in a cookie; the account button opens the real auth flow.
- */
 export default function Header() {
   const { language, setLanguage } = useLanguage()
-
+  const { openAuth } = useLandingAuth()
   const copy =
     language === 'pidgin'
-      ? {
-          groupLabel: 'Choose language',
-          english: 'Read the page in English',
-          pidgin: 'Read the page in Nigerian Pidgin',
-          account: 'Log in / Make account',
-          home: 'Argomart home',
-        }
-      : {
-          groupLabel: 'Language selection',
-          english: 'Read the page in English',
-          pidgin: 'Read the page in Nigerian Pidgin',
-          account: 'Log in / Sign up',
-          home: 'Argomart home',
-        }
+      ? { groupLabel: 'Choose language', english: 'Read the page in English', pidgin: 'Read the page in Nigerian Pidgin', account: 'Log in / Join', home: 'Argomart home', how: 'How it works', benefits: 'Why Argomart', contact: 'Contact' }
+      : { groupLabel: 'Language selection', english: 'Read the page in English', pidgin: 'Read the page in Nigerian Pidgin', account: 'Log in / Join', home: 'Argomart home', how: 'How it works', benefits: 'Why Argomart', contact: 'Contact' }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-gray-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-3 sm:flex-nowrap sm:px-6 lg:px-8">
+    <header className="absolute inset-x-0 top-0 z-40 w-full text-white">
+      <div className="mx-auto grid min-h-[76px] max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 sm:min-h-[88px] sm:px-8 lg:px-12">
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
+          <a href="#how-it-works" className="inline-flex min-h-12 items-center rounded-full px-3 text-sm font-medium text-white/85 transition hover:text-white">{copy.how}</a>
+          <a href="#benefits" className="inline-flex min-h-12 items-center rounded-full px-3 text-sm font-medium text-white/85 transition hover:text-white">{copy.benefits}</a>
+          <a href="#contact" className="inline-flex min-h-12 items-center rounded-full px-3 text-sm font-medium text-white/85 transition hover:text-white">{copy.contact}</a>
+        </nav>
         <Link
           href="/"
-          className="flex shrink-0 items-center rounded-lg"
+          className="col-start-2 row-start-1 inline-flex min-h-12 items-center justify-center rounded-lg"
           aria-label={copy.home}
         >
-          <Logo compact />
+          <Logo compact className="[&>span:first-child]:bg-white/15 [&>span:first-child]:text-white [&>span:last-child>span:first-child]:text-white" />
         </Link>
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div
-            className="flex items-center rounded-lg bg-gray-100 p-1 text-[10px] font-semibold text-gray-600 sm:text-xs"
-            role="group"
-            aria-label={copy.groupLabel}
-          >
+        <div className="col-start-3 row-start-1 flex items-center justify-self-end gap-2 sm:gap-3">
+          <div className="flex items-center gap-1" role="group" aria-label={copy.groupLabel}>
             <button
               type="button"
               onClick={() => setLanguage('en')}
               aria-pressed={language === 'en'}
               aria-label={copy.english}
-              className={`rounded-md px-1.5 py-1 transition sm:px-2.5 ${
-                language === 'en'
-                  ? 'bg-white text-gray-900 shadow-sm'
-                  : 'hover:text-gray-900'
-              }`}
-            >
-              EN
-            </button>
+              className="min-h-12 min-w-12 rounded-full px-2 text-xs font-semibold text-white/80 transition hover:bg-white/10 hover:text-white aria-pressed:text-white"
+            >EN</button>
             <button
               type="button"
               onClick={() => setLanguage('pidgin')}
               aria-pressed={language === 'pidgin'}
               aria-label={copy.pidgin}
-              className={`rounded-md px-1.5 py-1 transition sm:px-2.5 ${
-                language === 'pidgin'
-                  ? 'bg-white text-gray-900 shadow-sm'
-                  : 'hover:text-gray-900'
-              }`}
-            >
-              Pidgin
-            </button>
+              className="min-h-12 rounded-full px-3 text-xs font-semibold text-white/80 transition hover:bg-white/10 hover:text-white aria-pressed:text-white"
+            >Pidgin</button>
           </div>
-
-          <Link
-            href="/login"
-            className="whitespace-nowrap rounded-xl bg-brand-600 px-2.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700 sm:px-4 sm:text-sm"
+          <button
+            type="button"
+            onClick={() => openAuth('login')}
+            className="inline-flex min-h-12 items-center justify-center rounded-full bg-white px-5 text-xs font-semibold uppercase tracking-wide text-[#0F4F3E] transition hover:bg-[#F6F5EF] sm:px-6 sm:text-sm"
           >
             {copy.account}
-          </Link>
+          </button>
         </div>
       </div>
+      <nav aria-label="Mobile navigation" className="flex justify-center gap-1 px-3 pb-2 md:hidden">
+        <a href="#how-it-works" className="inline-flex min-h-12 items-center rounded-full px-3 text-xs font-medium text-white/90">{copy.how}</a>
+        <a href="#benefits" className="inline-flex min-h-12 items-center rounded-full px-3 text-xs font-medium text-white/90">{copy.benefits}</a>
+        <a href="#contact" className="inline-flex min-h-12 items-center rounded-full px-3 text-xs font-medium text-white/90">{copy.contact}</a>
+      </nav>
     </header>
   )
 }

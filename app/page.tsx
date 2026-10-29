@@ -6,8 +6,10 @@ import Benefits from '@/components/Benefits'
 import FAQ from '@/components/FAQ'
 import ContactForm from '@/components/ContactForm'
 import Footer from '@/components/Footer'
+import LandingAuthProvider from '@/components/auth/LandingAuthProvider'
 import { LanguageProvider } from '@/components/language/LanguageProvider'
 import { LANGUAGE_COOKIE, normalizeLanguage } from '@/lib/language'
+import { isNeonAuthConfigured } from '@/src/server/auth'
 
 export default async function Home() {
   const cookieStore = await cookies()
@@ -17,7 +19,8 @@ export default async function Home() {
 
   return (
     <LanguageProvider initialLanguage={initialLanguage}>
-      <div className="flex min-h-screen flex-col overflow-x-hidden">
+      <LandingAuthProvider configured={isNeonAuthConfigured()}>
+        <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#F6F5EF]">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-700 focus:shadow-lg"
@@ -33,7 +36,8 @@ export default async function Home() {
           <ContactForm />
         </main>
         <Footer />
-      </div>
+        </div>
+      </LandingAuthProvider>
     </LanguageProvider>
   )
 }

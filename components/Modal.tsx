@@ -1,10 +1,12 @@
 'use client'
 
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, type ReactNode } from 'react'
 
 type ModalProps = {
   title: string
-  description: string
+  description?: string
+  children?: ReactNode
+  wide?: boolean
   onClose: () => void
   /** Optional small badge shown next to the title, e.g. "Placeholder". */
   badge?: string
@@ -17,7 +19,7 @@ const FOCUSABLE =
  * Small accessible modal: locks background scrolling, keeps Tab focus inside,
  * closes on Escape or backdrop click, and restores focus to the trigger.
  */
-export default function Modal({ title, description, onClose, badge }: ModalProps) {
+export default function Modal({ title, description, children, onClose, badge, wide = false }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
 
@@ -71,8 +73,8 @@ export default function Modal({ title, description, onClose, badge }: ModalProps
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        aria-describedby="modal-description"
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl animate-fadeIn"
+        aria-describedby={description ? 'modal-description' : undefined}
+        className={`max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-[20px] bg-white p-5 shadow-xl animate-fadeIn sm:p-7 ${wide ? 'max-w-2xl' : 'max-w-md'}`}
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -84,13 +86,26 @@ export default function Modal({ title, description, onClose, badge }: ModalProps
               {badge}
             </span>
           )}
-        </div>
-        <p id="modal-description" className="mt-2 text-sm leading-relaxed text-gray-600">
-          {description}
-        </p>
-        <div className="mt-6 flex justify-end">
           <button
             ref={closeRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Close dialog"
+            className="-mr-2 -mt-2 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-gray-600 transition hover:bg-gray-100 hover:text-gray-900"
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
+              <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
+        {description && (
+          <p id="modal-description" className="mt-2 text-sm leading-relaxed text-gray-600">
+            {description}
+          </p>
+        )}
+        {children && <div className="mt-5">{children}</div>}
+        <div className="mt-6 flex justify-end">
+          <button
             type="button"
             onClick={onClose}
             className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700"

@@ -14,19 +14,19 @@ const farmerNav: NavItem[] = [
     description: 'Your overview and quick links.',
   },
   {
-    href: '/app/catalogue',
-    label: 'Browse stock',
-    description: 'Live products and quantities from partner stores.',
+    href: '/app/marketplace',
+    label: 'Marketplace',
+    description: 'Browse active produce listings.',
   },
   {
     href: '/app/reservations',
-    label: 'My reservations',
-    description: 'Pickup holds — available in a later step.',
+    label: 'My orders',
+    description: 'Order history and payment status.',
   },
   {
     href: '/app/sell-produce',
     label: 'Sell produce',
-    description: 'List your harvest — coming later.',
+    description: 'Publish and manage produce listings.',
   },
   {
     href: '/app/profile',
@@ -36,25 +36,16 @@ const farmerNav: NavItem[] = [
 ]
 
 const staffNav: NavItem[] = [
+  { href: '/app/marketplace', label: 'Marketplace', description: 'Browse active produce listings.' },
   {
     href: '/app/staff',
-    label: 'Staff dashboard',
-    description: 'Store summary for your account.',
-  },
-  {
-    href: '/app/staff/products',
-    label: 'Manage products',
-    description: 'Add, edit and deactivate store products.',
-  },
-  {
-    href: '/app/staff/stock',
-    label: 'View stock',
-    description: 'Read-only stock levels for your store.',
+    label: 'Manage listings',
+    description: 'Review and remove produce listings for your store.',
   },
   {
     href: '/app/reservations',
-    label: 'Reservations',
-    description: 'Customer pickups — available in a later step.',
+    label: 'Orders',
+    description: 'View store orders and payment status.',
   },
   {
     href: '/app/profile',
@@ -64,7 +55,7 @@ const staffNav: NavItem[] = [
 ]
 
 export function navigationForRole(role: UserRole): NavItem[] {
-  return role === 'staff' ? staffNav : farmerNav
+  return role === 'staff' || role === 'owner' ? staffNav : farmerNav
 }
 
 export function isActivePath(pathname: string, href: string): boolean {

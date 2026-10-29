@@ -43,6 +43,26 @@ part of this step.
 - Supabase (Postgres, Auth, Realtime) via `@supabase/supabase-js` and `@supabase/ssr`
 - ESLint 9 and Vitest
 
+## Neon produce marketplace backend
+
+The produce-marketplace database and server access layer lives in `src/db` and
+`src/server`. It uses Neon Managed Auth, Drizzle with Neon’s HTTP driver, and
+Vercel Blob for public listing photos. These new marketplace modules are
+server-only and do not add browser-side database access. Existing legacy screens
+still use their current Supabase integration.
+
+For local marketplace work, add the development branch URLs to ignored
+`.env.local`: use the pooled URL as `DATABASE_URL` and the direct URL as
+`DATABASE_URL_UNPOOLED`. Add `NEON_AUTH_BASE_URL`, a 32+ character
+`NEON_AUTH_COOKIE_SECRET`, and `BLOB_READ_WRITE_TOKEN` as well. Keep all values
+out of source control. Generate reviewed SQL migrations with
+`npm run db:generate`, apply them with `npm run db:migrate`, and create the
+initial store/settings rows with `npm run db:seed`.
+
+The login and signup forms, farmer dashboard, produce catalogue, farmer listing
+flow and order view use Neon Auth and the marketplace tables. The older staff
+product and stock subpages still use the legacy Supabase inventory tables.
+
 ## Verification status
 
 Verified locally:
