@@ -12,11 +12,23 @@ const faqs: FaqItem[] = [
     question: 'What is Argomart?',
     answer: (
       <>
-        Argomart is a planned agricultural marketplace for Nigeria that brings together
-        three groups: farmers, buyers, and agricultural stores. The goal is a single place
-        to check store stock before travelling, reserve items for pickup, and discover
-        produce that farmers have listed for sale. Only this landing page exists today;
-        the marketplace itself is still being built.
+        Argomart is an agricultural marketplace for Nigeria that brings together three
+        groups: farmers, buyers, and agricultural stores. Accounts and a live store-stock
+        catalogue are available now, so registered users can check prices and quantities
+        before travelling. Pickup reservations and farmer produce listings are still being
+        built.
+      </>
+    ),
+  },
+  {
+    question: 'Do I need an account to browse store stock?',
+    answer: (
+      <>
+        Yes. The catalogue is available to signed-in users only, because prices and stock
+        levels come from partner stores. Create an account with your name, phone number,
+        state, email and a password, then open <strong>Browse stock</strong> from your
+        dashboard. Email/password is the only sign-in method today; phone/SMS login needs
+        extra setup and is not available yet.
       </>
     ),
   },
@@ -58,11 +70,12 @@ const faqs: FaqItem[] = [
     question: 'How can farmers sell produce?',
     answer: (
       <>
-        Farmers will be able to list produce for sale through a seller flow that is still
-        to be built. That flow — including how listings are reviewed, priced and
-        fulfilled — is <strong>not implemented yet</strong>. You can register interest
-        through the contact form below and choose &ldquo;Farmer produce listing&rdquo; as
-        the enquiry type. Submitting the form does not create a listing or an account.
+        Farmers can create an account today and browse store stock. A seller flow for
+        listing produce — including how listings are reviewed, priced and fulfilled — is
+        still to be built and is <strong>not implemented yet</strong>. You can register
+        interest through the contact form below and choose &ldquo;Farmer produce
+        listing&rdquo; as the enquiry type. Submitting the form does not create a listing
+        or a sale.
       </>
     ),
   },
@@ -70,10 +83,11 @@ const faqs: FaqItem[] = [
     question: 'Can a farmer register without an email address?',
     answer: (
       <>
-        Phone-first registration is something we plan to support, because many farmers
-        rely on a mobile phone rather than email. Registration of any kind is not
-        available yet, and no SMS sign-up works today. The exact requirements will be
-        confirmed when accounts are built; email will not be assumed to be mandatory.
+        Not yet. Accounts currently require an email address and a password; if the email
+        field is left empty, the sign-up form explains that an email is required rather
+        than pretending a phone login happened. Phone-first and SMS sign-in are planned,
+        but they need extra SMS provider setup and do not work today. The phone number you
+        enter is saved on your profile for later.
       </>
     ),
   },
@@ -104,7 +118,8 @@ export default function FAQ() {
             Frequently asked questions
           </p>
           <p className="mt-4 text-lg text-gray-600">
-            What Argomart is, how reservations are meant to work, and what is not ready yet.
+            What works today, how reservations are meant to work, and what is still being
+            built.
           </p>
         </div>
 

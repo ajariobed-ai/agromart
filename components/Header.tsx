@@ -1,20 +1,20 @@
 'use client'
 
 import React, { useState } from 'react'
+import Link from 'next/link'
 import Logo from './Logo'
 import Modal from './Modal'
 
 /**
  * Sticky site header.
  *
- * The language switch and the "Sign up / Log in" button are intentionally
- * interface placeholders for Step 1: authentication and translations are not
- * implemented yet, so both open a clearly-labelled notice instead of
- * pretending the feature exists.
+ * The account button now opens the real login screen. The language switch is
+ * still an interface placeholder: only English copy exists, so it opens a
+ * clearly-labelled notice rather than pretending a translation exists.
  */
 export default function Header() {
   const [lang, setLang] = useState<'en' | 'pidgin'>('en')
-  const [notice, setNotice] = useState<'auth' | 'language' | null>(null)
+  const [notice, setNotice] = useState<'language' | null>(null)
 
   const languageLabel = lang === 'en' ? 'English' : 'Nigerian Pidgin'
 
@@ -22,9 +22,13 @@ export default function Header() {
     <>
       <header className="sticky top-0 z-40 w-full border-b border-gray-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-3 sm:flex-nowrap sm:px-6 lg:px-8">
-          <a href="#top" className="flex shrink-0 items-center rounded-lg" aria-label="Argomart home">
+          <Link
+            href="/"
+            className="flex shrink-0 items-center rounded-lg"
+            aria-label="Argomart home"
+          >
             <Logo compact />
-          </a>
+          </Link>
 
           <div className="flex items-center gap-2 sm:gap-3">
             {/* English / Pidgin switch — interface placeholder */}
@@ -61,25 +65,15 @@ export default function Header() {
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setNotice('auth')}
+            <Link
+              href="/login"
               className="whitespace-nowrap rounded-xl bg-brand-600 px-2.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700 sm:px-4 sm:text-sm"
             >
-              Sign up / Log in
-            </button>
+              Log in / Sign up
+            </Link>
           </div>
         </div>
       </header>
-
-      {notice === 'auth' && (
-        <Modal
-          title="Accounts are not available yet"
-          badge="Placeholder"
-          description="Sign-up and log-in are planned for a later step once authentication is connected. Nothing has been created or submitted from this button."
-          onClose={() => setNotice(null)}
-        />
-      )}
 
       {notice === 'language' && (
         <Modal

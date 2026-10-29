@@ -1,98 +1,279 @@
-# Argomart — Step 1 Foundation
+# Argomart — Step 2 (Accounts, Roles & Store Stock)
 
-Argomart is a planned agricultural marketplace for Nigeria where farmers, buyers and
-agricultural stores can meet. **This repository contains Step 1 only: project setup and
-the landing page.** No authentication, database, payments or marketplace features are
-implemented.
+Argomart is an agricultural marketplace for Nigeria. This repository contains **Step 2**:
+email/password accounts, farmer and staff roles, a live store-stock catalogue, and staff
+product management on top of the Step 1 landing page.
+
+Reservations, deposits, payments, produce checkout, AI tips and PWA features are **not**
+part of this step.
+
+## What works today
+
+- Landing page (kept from Step 1) with working links to sign up and log in.
+- Email/password sign-up, login, logout and email confirmation callback.
+- A `farmer` profile is created automatically for every new account. New accounts can
+  never choose their own role or store.
+- Profile completion and editing (name, phone, Nigerian state).
+- Authenticated catalogue at `/app/catalogue` with search, category filter, naira
+  prices, stock states, loading skeleton, empty/error states and retry.
+- Realtime stock updates: a product change triggers a server refresh, so RLS remains the
+  source of truth.
+- Staff dashboard at `/app/staff`, product management at `/app/staff/products`, and a
+  read-only stock table at `/app/staff/stock`.
+- Staff can add, edit, update quantity, hide and re-show products for **their own store
+  only**, enforced by Postgres Row Level Security.
+
+## Not built yet
+
+- Reservations and pickup holds
+- Deposits, Paystack or any payments
+- Farmer produce listings and seller payouts
+- SMS / phone-number sign-in
+- Password reset screens (Supabase's default reset flow is not wired up yet)
+- Admin screens for creating stores or assigning staff (use SQL/dashboard)
+- Image uploads (products accept an HTTPS image URL only)
 
 ## Stack
 
-- [Next.js](https://nextjs.org/) 16 (App Router, Turbopack)
+- Next.js 16 (App Router, Turbopack, `proxy.ts`)
 - React 19 + TypeScript (strict)
 - Tailwind CSS 3
-- ESLint 9 (flat config, `eslint-config-next/core-web-vitals`)
-- npm
+- Supabase (Postgres, Auth, Realtime) via `@supabase/supabase-js` and `@supabase/ssr`
+- ESLint 9 and Vitest
 
-## Getting started
+## Local setup
 
 ```bash
 npm install
+cp .env.example .env.local
+# fill in the Supabase values, then:
 npm run dev
 ```
 
-Open <http://localhost:3000>.
+Open <http://localhost:3000>. Without Supabase values the landing page still works and
+the account/catalogue areas show a setup notice instead of crashing.
 
-Other scripts:
+Create the Supabase project in the **London (eu-west-2)** region to match the intended
+deployment, then copy the Project URL, anon key and service-role key from
+**Project Settings → API**.
+
+### Environment variables
+
+| Variable | Where | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | public | Base URL used for auth redirects. `http://localhost:3000` in development. |
+| `NEXT_PUBLIC_SUPABASE_URL` | public | Supabase project URL. |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | public | Anon key; safe in the browser because RLS guards every row. |
+| `SUPABASE_SERVICE_ROLE_KEY` | **server only** | Reserved for trusted admin scripts. Do not import it into app code and never prefix it with `NEXT_PUBLIC_`. |
+
+`.env.local` is git-ignored. Never commit real keys.
+
+## Database setup
+
+The SQL lives in `supabase/migrations` and must be applied **in order**:
+
+1. `0001_schema.sql` — stores, profiles, products, triggers, demo store, realtime.
+2. `0002_rls.sql` — grants, the `is_staff_of_store()` helper and every RLS policy.
+
+### Option A — Supabase CLI (recommended)
 
 ```bash
-npm run lint    # ESLint
-npm run build   # production build
-npm start       # serve the production build
+npx supabase login
+npx supabase link --project-ref <your-project-ref>
+npx supabase db push
+```
+
+`db push` runs the migrations once and records them. Do **not** paste the migration files
+into the SQL editor after using `db push` unless you are recovering a broken state.
+
+### Option B — SQL editor
+
+Open the Supabase SQL editor and run the contents of `0001_schema.sql`, then
+`0002_rls.sql`. Both files are written to be safe to run once; the demo store insert is
+idempotent.
+
+### Sample data (optional, development only)
+
+`supabase/seed.sql` adds eight demo products to the demo store. It is **not** a
+migration and is never applied automatically.
+
+```bash
+npx supabase db query --linked -f supabase/seed.sql
+```
+
+The demo store has the fixed UUID `00000000-0000-4000-8000-000000000001`. Replace it with
+a real store before launch.
+
+### Authentication settings
+
+In **Authentication → Providers → Email**:
+
+- Enable the Email provider.
+- Decide whether **Confirm email** is on. If it is on, users must open the confirmation
+  link before logging in.
+- Keep email/password as the only enabled sign-in method. Phone/SMS login would require
+  an SMS provider and is intentionally not faked.
+
+In **Authentication → URL Configuration**:
+
+- Site URL: `http://localhost:3000` in development, the production URL otherwise.
+- Redirect URLs: add `http://localhost:3000/auth/callback` and the production
+  `/auth/callback` URL.
+
+The app supports both the PKCE `code` flow and the `token_hash` email-template flow, so
+the default Supabase confirmation template works.
+
+### Create test users
+
+In **Authentication → Users → Add user**, create users with **Auto Confirm User**
+enabled, or sign up through `/signup` and open the confirmation email.
+
+Every new user is inserted into `public.profiles` as a `farmer` by a trigger. Never set a
+role from client input.
+
+### Create a store and assign staff
+
+Run this in the SQL editor or with the service-role key — not from the browser. These
+statements intentionally have no end-user JWT, which is what allows the profile trigger to
+accept the role change.
+
+```sql
+-- 1. Create a real store and note the returned id.
+insert into public.stores (name, state, address, phone)
+values ('Kaduna Agro Supplies', 'Kaduna', 'Barnawa Market Road', '08030000000')
+returning id;
+
+-- 2. Promote an existing, confirmed user to staff of that store.
+update public.profiles
+set role = 'staff',
+    store_id = '<store-uuid-from-step-1>'
+where email = 'staff@example.com';
+```
+
+A staff profile with no `store_id` sees a setup message instead of the dashboard. There
+is deliberately no store picker in the UI.
+
+To replace the demo store, create a new store as above, move products if needed, then
+deactivate or delete the demo store through trusted tooling.
+
+## Security model
+
+- **Anonymous users** have no table grants. Every private table has RLS enabled.
+- **Farmers** can read and update only their own profile (name, phone, state). They cannot
+  change `role` or `store_id`, and the database trigger rejects any attempt to do so.
+- **Staff** can read active products like everyone else, plus all products (including
+  hidden ones) for the single store on their profile. They can insert, update and hide
+  products for that store. RLS checks the store on every write; the UI restriction is
+  only a convenience.
+- **No client can delete products.** Hiding sets `is_active = false`, which keeps history
+  and removes the row from the catalogue. There is no DELETE policy.
+- **Stores** are read-only to clients. Creating stores and assigning staff requires the
+  SQL editor or service role.
+- **Service-role key** is never imported by application code. It exists only for trusted
+  admin tooling.
+- Search input is stripped of LIKE wildcards and capped at 80 characters before it reaches
+  PostgREST.
+
+## Realtime
+
+Migration `0001` adds `public.products` to the `supabase_realtime` publication when the
+publication exists. The browser subscribes to Postgres Changes and uses each event only as
+a signal to call `router.refresh()`. Product rows are not rendered from the realtime
+payload; the server re-reads them under RLS. If realtime is unavailable, the page still
+works and refresh/revalidation shows the latest stock.
+
+## Routes
+
+| Route | Access | Purpose |
+| --- | --- | --- |
+| `/` | Public | Step 1 landing page |
+| `/signup`, `/login` | Public | Email/password auth |
+| `/auth/callback` | Public | Email confirmation / PKCE exchange |
+| `/complete-profile` | Signed in | Finish a missing profile |
+| `/app` | Signed in | Farmer dashboard (staff redirect to `/app/staff`) |
+| `/app/catalogue` | Signed in | Search and filter live stock |
+| `/app/profile` | Signed in | Edit name, phone and state |
+| `/app/reservations` | Signed in | Clearly-labelled placeholder |
+| `/app/sell-produce` | Signed in | Clearly-labelled placeholder |
+| `/app/staff` | Staff | Store summary and low-stock alerts |
+| `/app/staff/products` | Staff | Add, edit, update quantity, hide/show |
+| `/app/staff/stock` | Staff | Read-only stock table |
+
+`proxy.ts` refreshes the Supabase session cookies and performs optimistic redirects.
+Authorisation is always checked again in the server layer and in Postgres RLS.
+
+## Scripts
+
+```bash
+npm run dev      # development server
+npm run build    # production build
+npm start        # serve the production build
+npm run lint     # ESLint
+npm test         # Vitest (unit tests for validation, formatting, redirects, search)
+```
+
+## Tests
+
+`tests/` covers the pure logic that does not need a live database:
+
+- naira formatting and stock status thresholds
+- signup/login/product validation and price/quantity parsing
+- safe post-login redirects (open-redirect protection)
+- catalogue search sanitisation
+
+RLS is not covered by these tests because it requires a Supabase project. Verify it with
+the SQL below in the Supabase SQL editor (or a future pgTAP suite):
+
+```sql
+-- As a farmer, this must fail or affect zero rows:
+update public.profiles set role = 'staff' where id = auth.uid();
+
+-- As staff of store A, this must not affect store B's product:
+update public.products set quantity_available = 999
+where store_id = '<store-b-uuid>';
 ```
 
 ## Project structure
 
 ```
 app/
-  globals.css     Global Tailwind layers, focus styles, reduced-motion handling
-  icon.svg        Original favicon mark
-  layout.tsx      Root layout and page metadata
-  page.tsx        Landing page composition + skip link
+  app/                    Authenticated area (layout guard, dashboard, catalogue, staff)
+  auth/callback/          Email confirmation / PKCE route
+  complete-profile/       Profile completion for new accounts
+  login/, signup/         Auth screens
+  page.tsx                Landing page
 components/
-  Header.tsx      Sticky header: logo, EN/Pidgin switch, Sign up / Log in
-  Hero.tsx        Headline, supporting copy, CTAs, CSS/SVG illustration
-  HowItWorks.tsx  Three planned steps
-  Benefits.tsx    Four benefits
-  FAQ.tsx         Accessible accordion
-  ContactForm.tsx Client-validated contact form (prototype)
-  Footer.tsx      Branding, navigation, contact and legal placeholders
-  Logo.tsx        Original inline-SVG wordmark
-  Modal.tsx       Shared accessible notice dialog
-public/
-  images/         Reserved for real imagery in later steps
-  icons/          Reserved for icon assets in later steps
+  app/                    App shell, setup and role-recovery screens
+  auth/                   Auth layout and forms
+  catalogue/              Filters, cards, skeleton, realtime signal, retry
+  staff/                  Product manager, row editor, forms, stock badge
+  ui/                     Field, Alert, SubmitButton
+  ...                     Step 1 landing sections
+lib/
+  auth/                   Session guards, server actions, redirect safety
+  supabase/               Browser/server clients, config, proxy session refresh
+  types/database.ts       Hand-written Database type (replace with `supabase gen types`)
+  validation/             Shared form/product validation
+  catalogue.ts, staff.ts  Server-side read helpers
+  format.ts, search.ts    Pure formatting, stock status and search helpers
+supabase/
+  migrations/             Schema and RLS
+  seed.sql                Optional development sample data
+tests/                    Vitest unit tests
+proxy.ts                  Next.js 16 session refresh / optimistic redirects
 ```
 
-## What is real in Step 1
+## Known limitations
 
-- The landing page layout, responsive behaviour and styling.
-- Keyboard-accessible navigation, visible focus styles, semantic headings.
-- The FAQ accordion (expand/collapse) with `aria-expanded` / `aria-controls`.
-- Client-side validation on the contact form, with accessible error messages.
-
-## What is a placeholder
-
-Everything that needs a backend or business rules that are not yet confirmed:
-
-| Placeholder | Behaviour today |
-| --- | --- |
-| Sign up / Log in | Opens a notice explaining accounts are not built. |
-| Get started | Opens a notice; no registration is created. |
-| Farmer: sell produce | Opens a notice; no listing flow exists. |
-| EN / Pidgin switch | Toggles the UI state only; translations are not implemented. |
-| Contact form | Validates locally, then states clearly that nothing was sent or saved. Nothing is written to storage. |
-| Privacy Policy, Terms of Service, Reservation Policy | Labelled "Placeholder" and open a draft notice. |
-| Store stock / reservations / produce listings | Described as planned features, not live data. |
-
-The hero stock card is an illustration and is labelled as sample data.
-
-## Deferred business rules
-
-- The reservation deposit percentage is **not** defined anywhere; the copy only states
-  that a deposit is deducted from the item price on collection.
-- The 24-hour reservation window is described as the intended policy, subject to the
-  final published reservation policy.
-- Whether stock browsing requires an account is **not** stated either way.
-- Phone-first registration is described as a plan; SMS registration is not claimed to
-  work.
-
-## Environment variables
-
-None are required for Step 1. `.env.example` documents future configuration
-(Supabase, Paystack, SMS/email) with empty placeholders. Copy it to `.env.local` if you
-need it later; `.env.local` is git-ignored.
-
-## Next step (Step 2)
-
-Supabase project setup, authentication (including phone-first options), user roles, and
-the store/product schema that the stock listing and reservation flows will rely on.
+- The catalogue shows at most 120 matching products per query; narrow the search to see
+  more. Add pagination in a later step.
+- The catalogue is authenticated-only by product decision, not by database limitation.
+- Product images are plain `<img>` tags because uploads and image-host allowlists are not
+  configured yet.
+- Supabase's default rate limits apply; there is no custom abuse protection.
+- The contact form on the landing page remains a prototype: it validates locally and
+  clearly states that nothing is sent or stored.
+- Realtime depends on the `supabase_realtime` publication; the migration adds
+  `public.products` only if that publication already exists.
+- No admin UI: stores, staff assignments and the demo-data cleanup are SQL/dashboard
+  operations by design.

@@ -1,0 +1,50 @@
+import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
+import AuthLayout from '@/components/auth/AuthLayout'
+import LoginForm from '@/components/auth/LoginForm'
+import SetupNotice from '@/components/app/SetupNotice'
+import { safeNextPath } from '@/lib/auth/redirect'
+import { getCurrentUser } from '@/lib/auth/session'
+import { isSupabaseConfigured } from '@/lib/supabase/config'
+
+export const metadata: Metadata = {
+  title: 'Log in — Argomart',
+}
+
+const notices: Record<string, string> = {
+  'link-expired':
+    'That confirmation link is invalid or has expired. Try logging in, or create the account again if it was never confirmed.',
+  'not-configured':
+    'The Supabase project is not connected yet, so sign-in cannot complete.',
+}
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string | string[]; error?: string | string[] }>
+}) {
+  if (!isSupabaseConfigured()) {
+    return <SetupNotice />
+  }
+
+  const params = await searchParams
+  const nextValue = Array.isArray(params.next) ? params.next[0] : params.next
+  const errorValue = Array.isArray(params.error) ? params.error[0] : params.error
+  const nextPath = safeNextPath(nextValue)
+
+  const user = await getCurrentUser()
+  if (user) redirect(nextPath)
+
+  return (
+    <AuthLayout
+      title="Log in"
+      subtitle="Use the email address and password you signed up with. Phone/SMS login is not available yet."
+      footer="Sessions expire for your security. If that happens, log in again."
+    >
+      <LoginForm
+        nextPath={nextPath}
+        notice={errorValue ? notices[errorValue] : undefined}
+      />
+    </AuthLayout>
+  )
+}

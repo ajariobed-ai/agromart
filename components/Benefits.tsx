@@ -64,7 +64,8 @@ export default function Benefits() {
             Less guesswork for everyone in the chain
           </p>
           <p className="mt-4 text-lg text-gray-600">
-            One place for store stock, pickup reservations and farmer produce.
+            Store stock is live today; pickup reservations and farmer produce are being
+            built.
           </p>
         </div>
 
@@ -84,6 +85,11 @@ export default function Benefits() {
             </li>
           ))}
         </ul>
+
+        <p className="mt-8 text-center text-sm text-gray-500">
+          Browse live stock from your dashboard today. Reservation holds, deposits and
+          produce listings are planned for later steps.
+        </p>
       </div>
     </section>
   )

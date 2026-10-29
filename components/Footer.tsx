@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import Link from 'next/link'
 import Logo from './Logo'
 import Modal from './Modal'
 
@@ -53,6 +54,11 @@ export default function Footer() {
                     Contact
                   </a>
                 </li>
+                <li>
+                  <Link href="/login" className="transition hover:text-brand-700">
+                    Log in / create account
+                  </Link>
+                </li>
               </ul>
             </nav>
 
@@ -61,9 +67,10 @@ export default function Footer() {
                 Coming later
               </h2>
               <ul className="mt-4 space-y-3 text-sm text-gray-500">
-                <li>Store stock browsing</li>
                 <li>Pickup reservations</li>
+                <li>Deposits and payments</li>
                 <li>Farmer produce listings</li>
+                <li>SMS / phone sign-in</li>
                 <li>
                   <a href="#contact" className="text-gray-600 transition hover:text-brand-700">
                     Store partnerships
@@ -99,7 +106,7 @@ export default function Footer() {
 
           <div className="mt-12 flex flex-col gap-2 border-t border-gray-200 pt-6 text-xs text-gray-500 sm:flex-row sm:items-center sm:justify-between">
             <p>© {new Date().getFullYear()} Argomart. All rights reserved.</p>
-            <p>Step 1 foundation — no live services are connected yet.</p>
+            <p>Step 2 — accounts, roles and live store stock.</p>
           </div>
         </div>
       </footer>
@@ -108,7 +115,7 @@ export default function Footer() {
         <Modal
           title={legalPage}
           badge="Placeholder"
-          description={`This ${legalPage.toLowerCase()} has not been written yet. It is a placeholder link in the Step 1 foundation; the final document will be published before any real accounts, reservations or payments are introduced.`}
+          description={`This ${legalPage.toLowerCase()} has not been written yet. It is a placeholder link; the final document will be published before reservations, deposits or payments are introduced.`}
           onClose={() => setLegalPage(null)}
         />
       )}

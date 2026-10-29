@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import Link from 'next/link'
 import Modal from './Modal'
 
 type Notice = {
@@ -32,20 +33,14 @@ export default function Hero() {
               </h1>
 
               <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-gray-600 sm:text-xl lg:mx-0">
-                Check agricultural store stock, reserve items for pickup, and discover
-                produce listed by farmers — so a trip to the store is never a gamble.
+                Check live agricultural store stock before you travel. Accounts and the
+                store catalogue are open now; pickup reservations and farmer produce
+                listings are being built next.
               </p>
 
               <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setNotice({
-                      title: 'Getting started is coming soon',
-                      description:
-                        'Registration is not built yet, so there is no account to create today. Step 1 only introduces the landing page; accounts, store stock and reservations arrive in later steps.',
-                    })
-                  }
+                <Link
+                  href="/signup"
                   className="inline-flex w-full items-center justify-center rounded-xl bg-brand-600 px-8 py-4 text-base font-semibold text-white shadow-lg shadow-brand-600/20 transition hover:bg-brand-700 sm:w-auto"
                 >
                   Get started
@@ -61,7 +56,7 @@ export default function Hero() {
                   >
                     <path d="M14 5l7 7-7 7M21 12H3" />
                   </svg>
-                </button>
+                </Link>
 
                 <button
                   type="button"
@@ -69,7 +64,7 @@ export default function Hero() {
                     setNotice({
                       title: 'Selling produce is not available yet',
                       description:
-                        'The farmer onboarding and produce listing flow has not been built. This link is a placeholder for farmers who want to sell produce.',
+                        'You can create an account and browse store stock today. The farmer produce listing flow is still being built, so this button does not start a listing or a sale.',
                     })
                   }
                   className="inline-flex w-full items-center justify-center rounded-xl border border-gray-300 bg-white px-8 py-4 text-base font-semibold text-gray-800 shadow-sm transition hover:bg-gray-50 sm:w-auto"
@@ -81,11 +76,11 @@ export default function Hero() {
               <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-medium text-gray-600 lg:justify-start">
                 <li className="flex items-center gap-2">
                   <CheckIcon />
-                  Store stock checks
+                  Live store stock and prices
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckIcon />
-                  24-hour pickup reservations
+                  Email and password sign-in
                 </li>
               </ul>
             </div>

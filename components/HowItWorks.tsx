@@ -119,8 +119,9 @@ export default function HowItWorks() {
         </ol>
 
         <p className="mt-8 text-center text-sm text-gray-500">
-          Stock browsing and reservations are not open to the public yet — these steps
-          describe the planned product.
+          Stock browsing is live for registered users. Pickup reservations and produce
+          listings are still being built — those steps describe the intended flow, not
+          features you can use today.
         </p>
       </div>
     </section>
