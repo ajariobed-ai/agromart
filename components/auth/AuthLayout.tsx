@@ -37,8 +37,8 @@ export default function AuthLayout({
             Know what&apos;s in stock before you travel.
           </h2>
           <p className="mt-4 max-w-md text-lg leading-relaxed text-gray-600">
-            Argomart lets farmers check agricultural store stock, reserve items for
-            pickup, and find produce listed by other farmers.
+            Argomart lets farmers check live store stock today. Pickup reservations and
+            produce listings are being built next.
           </p>
 
           <ul className="mt-8 space-y-4">
@@ -70,8 +70,8 @@ export default function AuthLayout({
           <div className="mt-10 rounded-2xl border border-gray-200 bg-white p-5">
             <p className="text-sm font-semibold text-gray-900">Not built yet</p>
             <p className="mt-1 text-sm leading-relaxed text-gray-600">
-              Reservations, deposits, produce checkout and SMS sign-in arrive in later
-              steps. This screen only creates an account and profile.
+              This step covers accounts, profiles and store stock. Reservations, deposits,
+              produce checkout and SMS sign-in arrive in later steps.
             </p>
           </div>
         </div>

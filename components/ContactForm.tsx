@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { useLanguage } from '@/components/language/LanguageProvider'
 
 type EnquiryType = 'general' | 'store-partnership' | 'farmer-produce' | 'reservation-support'
 
@@ -14,6 +15,14 @@ type FormValues = {
 
 type FormErrors = Partial<Record<keyof FormValues, string>>
 
+type Messages = {
+  nameRequired: string
+  phoneRequired: string
+  phoneInvalid: string
+  emailInvalid: string
+  messageRequired: string
+}
+
 const emptyForm: FormValues = {
   fullName: '',
   phone: '',
@@ -22,39 +31,116 @@ const emptyForm: FormValues = {
   message: '',
 }
 
-const enquiryOptions: { value: EnquiryType; label: string }[] = [
-  { value: 'general', label: 'General enquiry' },
-  { value: 'store-partnership', label: 'Store partnership' },
-  { value: 'farmer-produce', label: 'Farmer produce listing' },
-  { value: 'reservation-support', label: 'Reservation support' },
-]
-
-function validate(values: FormValues): FormErrors {
+function validate(values: FormValues, messages: Messages): FormErrors {
   const errors: FormErrors = {}
 
   if (!values.fullName.trim()) {
-    errors.fullName = 'Enter your full name.'
+    errors.fullName = messages.nameRequired
   }
 
   const digits = values.phone.replace(/[^\d]/g, '')
   if (!values.phone.trim()) {
-    errors.phone = 'Enter a phone number.'
+    errors.phone = messages.phoneRequired
   } else if (digits.length < 7 || digits.length > 15) {
-    errors.phone = 'Enter a valid phone number, including the country code if needed.'
+    errors.phone = messages.phoneInvalid
   }
 
-  if (values.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
-    errors.email = 'Enter a valid email address, or leave this field empty.'
+  if (
+    values.email.trim() &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())
+  ) {
+    errors.email = messages.emailInvalid
   }
 
   if (!values.message.trim()) {
-    errors.message = 'Tell us how we can help.'
+    errors.message = messages.messageRequired
   }
 
   return errors
 }
 
+const copy = {
+  en: {
+    label: 'Contact',
+    heading: 'Get in touch',
+    subtitle:
+      'Questions about Argomart, or a store that wants to join? Send us a message.',
+    prototypeLabel: 'Prototype notice:',
+    prototypeBody:
+      'this form does not send or store anything yet. Messages are not delivered to Argomart.',
+    successHeading: 'This contact form is a prototype',
+    successBody:
+      'Nothing was sent or saved. A messaging service is not connected yet, so your message has not reached anyone and no details were stored in this browser. The form will be connected in a later step.',
+    back: 'Back to the form',
+    name: 'Full name',
+    phone: 'Phone number',
+    email: 'Email address',
+    emailOptional: '(optional)',
+    enquiryType: 'Enquiry type',
+    message: 'Message',
+    submit: 'Submit enquiry',
+    namePlaceholder: 'e.g. Amina Bello',
+    phonePlaceholder: 'e.g. 0803 123 4567',
+    emailPlaceholder: 'you@example.com',
+    messagePlaceholder: 'Tell us about your enquiry.',
+    required: '(required)',
+    errors: {
+      nameRequired: 'Enter your full name.',
+      phoneRequired: 'Enter a phone number.',
+      phoneInvalid: 'Enter a valid phone number, including the country code if needed.',
+      emailInvalid: 'Enter a valid email address, or leave this field empty.',
+      messageRequired: 'Tell us how we can help.',
+    } satisfies Messages,
+    options: [
+      { value: 'general', label: 'General enquiry' },
+      { value: 'store-partnership', label: 'Store partnership' },
+      { value: 'farmer-produce', label: 'Farmer produce listing' },
+      { value: 'reservation-support', label: 'Reservation support' },
+    ] as { value: EnquiryType; label: string }[],
+  },
+  pidgin: {
+    label: 'Contact',
+    heading: 'Talk to us',
+    subtitle:
+      'You get question about Argomart, or store wan join? Send us message.',
+    prototypeLabel: 'Prototype notice:',
+    prototypeBody:
+      'this form no dey send or store anything yet. Message no dey reach Argomart.',
+    successHeading: 'This contact form na prototype',
+    successBody:
+      'Nothing send or save. We never connect messaging service, so your message never reach anybody and we no store any detail for this browser. We go connect the form later.',
+    back: 'Go back to form',
+    name: 'Your full name',
+    phone: 'Phone number',
+    email: 'Email address',
+    emailOptional: '(if you get one)',
+    enquiryType: 'Wetin you wan ask about',
+    message: 'Message',
+    submit: 'Send message',
+    namePlaceholder: 'e.g. Amina Bello',
+    phonePlaceholder: 'e.g. 0803 123 4567',
+    emailPlaceholder: 'you@example.com',
+    messagePlaceholder: 'Tell us wetin you wan ask.',
+    required: '(we need am)',
+    errors: {
+      nameRequired: 'Enter your full name.',
+      phoneRequired: 'Enter phone number.',
+      phoneInvalid: 'Enter correct phone number, include country code if e need.',
+      emailInvalid: 'Enter correct email address, or leave am empty.',
+      messageRequired: 'Tell us how we fit help.',
+    } satisfies Messages,
+    options: [
+      { value: 'general', label: 'General question' },
+      { value: 'store-partnership', label: 'Store partnership' },
+      { value: 'farmer-produce', label: 'Farmer produce listing' },
+      { value: 'reservation-support', label: 'Reservation support' },
+    ] as { value: EnquiryType; label: string }[],
+  },
+} as const
+
 export default function ContactForm() {
+  const { language } = useLanguage()
+  const text = copy[language]
   const [values, setValues] = useState<FormValues>(emptyForm)
   const [errors, setErrors] = useState<FormErrors>({})
   const [submitted, setSubmitted] = useState(false)
@@ -72,12 +158,14 @@ export default function ContactForm() {
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const nextErrors = validate(values)
+    const nextErrors = validate(values, text.errors)
     setErrors(nextErrors)
 
     if (Object.keys(nextErrors).length > 0) {
       const firstInvalid = Object.keys(nextErrors)[0]
-      const field = formRef.current?.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)
+      const field = formRef.current?.querySelector<HTMLElement>(
+        `[name="${firstInvalid}"]`
+      )
       field?.focus()
       return
     }
@@ -97,26 +185,23 @@ export default function ContactForm() {
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-700">
-            Contact
+            {text.label}
           </h2>
           <p className="mt-3 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
-            Get in touch
+            {text.heading}
           </p>
-          <p className="mt-4 text-lg text-gray-600">
-            Questions about Argomart, or a store that wants to join? Send us a message.
-          </p>
+          <p className="mt-4 text-lg text-gray-600">{text.subtitle}</p>
         </div>
 
         <div className="mt-10 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
           {submitted ? (
-            <div role="status" className="rounded-xl border border-brand-200 bg-brand-50 p-6 text-center">
-              <h3 className="text-lg font-bold text-gray-900">
-                This contact form is a prototype
-              </h3>
+            <div
+              role="status"
+              className="rounded-xl border border-brand-200 bg-brand-50 p-6 text-center"
+            >
+              <h3 className="text-lg font-bold text-gray-900">{text.successHeading}</h3>
               <p className="mt-3 text-sm leading-relaxed text-gray-700">
-                Nothing was sent or saved. A messaging service is not connected yet, so
-                your message has not reached anyone and no details were stored in this
-                browser. The form will be connected in a later step.
+                {text.successBody}
               </p>
               <button
                 type="button"
@@ -127,20 +212,23 @@ export default function ContactForm() {
                 }}
                 className="mt-6 rounded-xl border border-brand-600 px-5 py-2.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-100"
               >
-                Back to the form
+                {text.back}
               </button>
             </div>
           ) : (
             <form ref={formRef} onSubmit={handleSubmit} noValidate>
               <p className="mb-6 rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">
-                <span className="font-semibold">Prototype notice:</span> this form does not
-                send or store anything yet. Messages are not delivered to Argomart.
+                <span className="font-semibold">{text.prototypeLabel}</span>{' '}
+                {text.prototypeBody}
               </p>
 
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div className="sm:col-span-2">
-                  <label htmlFor="fullName" className="block text-sm font-semibold text-gray-900">
-                    Full name <RequiredMark />
+                  <label
+                    htmlFor="fullName"
+                    className="block text-sm font-semibold text-gray-900"
+                  >
+                    {text.name} <RequiredMark label={text.required} />
                   </label>
                   <input
                     id="fullName"
@@ -153,7 +241,7 @@ export default function ContactForm() {
                     aria-invalid={Boolean(errors.fullName)}
                     aria-describedby={errors.fullName ? 'fullName-error' : undefined}
                     className={fieldClass('fullName')}
-                    placeholder="e.g. Amina Bello"
+                    placeholder={text.namePlaceholder}
                   />
                   {errors.fullName && (
                     <p id="fullName-error" className="mt-2 text-sm font-medium text-red-700">
@@ -163,8 +251,11 @@ export default function ContactForm() {
                 </div>
 
                 <div>
-                  <label htmlFor="phone" className="block text-sm font-semibold text-gray-900">
-                    Phone number <RequiredMark />
+                  <label
+                    htmlFor="phone"
+                    className="block text-sm font-semibold text-gray-900"
+                  >
+                    {text.phone} <RequiredMark label={text.required} />
                   </label>
                   <input
                     id="phone"
@@ -178,7 +269,7 @@ export default function ContactForm() {
                     aria-invalid={Boolean(errors.phone)}
                     aria-describedby={errors.phone ? 'phone-error' : undefined}
                     className={fieldClass('phone')}
-                    placeholder="e.g. 0803 123 4567"
+                    placeholder={text.phonePlaceholder}
                   />
                   {errors.phone && (
                     <p id="phone-error" className="mt-2 text-sm font-medium text-red-700">
@@ -188,9 +279,14 @@ export default function ContactForm() {
                 </div>
 
                 <div>
-                  <label htmlFor="email" className="block text-sm font-semibold text-gray-900">
-                    Email address{' '}
-                    <span className="font-normal text-gray-500">(optional)</span>
+                  <label
+                    htmlFor="email"
+                    className="block text-sm font-semibold text-gray-900"
+                  >
+                    {text.email}{' '}
+                    <span className="font-normal text-gray-500">
+                      {text.emailOptional}
+                    </span>
                   </label>
                   <input
                     id="email"
@@ -202,7 +298,7 @@ export default function ContactForm() {
                     aria-invalid={Boolean(errors.email)}
                     aria-describedby={errors.email ? 'email-error' : undefined}
                     className={fieldClass('email')}
-                    placeholder="you@example.com"
+                    placeholder={text.emailPlaceholder}
                   />
                   {errors.email && (
                     <p id="email-error" className="mt-2 text-sm font-medium text-red-700">
@@ -212,18 +308,23 @@ export default function ContactForm() {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label htmlFor="enquiryType" className="block text-sm font-semibold text-gray-900">
-                    Enquiry type <RequiredMark />
+                  <label
+                    htmlFor="enquiryType"
+                    className="block text-sm font-semibold text-gray-900"
+                  >
+                    {text.enquiryType} <RequiredMark label={text.required} />
                   </label>
                   <select
                     id="enquiryType"
                     name="enquiryType"
                     value={values.enquiryType}
-                    onChange={(event) => update('enquiryType', event.target.value as EnquiryType)}
+                    onChange={(event) =>
+                      update('enquiryType', event.target.value as EnquiryType)
+                    }
                     aria-required="true"
                     className="mt-2 block w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 shadow-sm transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600"
                   >
-                    {enquiryOptions.map((option) => (
+                    {text.options.map((option) => (
                       <option key={option.value} value={option.value}>
                         {option.label}
                       </option>
@@ -232,8 +333,11 @@ export default function ContactForm() {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label htmlFor="message" className="block text-sm font-semibold text-gray-900">
-                    Message <RequiredMark />
+                  <label
+                    htmlFor="message"
+                    className="block text-sm font-semibold text-gray-900"
+                  >
+                    {text.message} <RequiredMark label={text.required} />
                   </label>
                   <textarea
                     id="message"
@@ -245,7 +349,7 @@ export default function ContactForm() {
                     aria-invalid={Boolean(errors.message)}
                     aria-describedby={errors.message ? 'message-error' : undefined}
                     className={fieldClass('message')}
-                    placeholder="Tell us about your enquiry."
+                    placeholder={text.messagePlaceholder}
                   />
                   {errors.message && (
                     <p id="message-error" className="mt-2 text-sm font-medium text-red-700">
@@ -259,7 +363,7 @@ export default function ContactForm() {
                 type="submit"
                 className="mt-6 w-full rounded-xl bg-brand-600 px-6 py-3.5 text-base font-semibold text-white shadow-sm transition hover:bg-brand-700 sm:w-auto sm:px-8"
               >
-                Submit enquiry
+                {text.submit}
               </button>
             </form>
           )}
@@ -269,13 +373,13 @@ export default function ContactForm() {
   )
 }
 
-function RequiredMark() {
+function RequiredMark({ label }: { label: string }) {
   return (
     <>
       <span className="text-red-600" aria-hidden="true">
         *
       </span>
-      <span className="sr-only">(required)</span>
+      <span className="sr-only">{label}</span>
     </>
   )
 }

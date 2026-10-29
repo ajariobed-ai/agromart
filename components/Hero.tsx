@@ -1,16 +1,63 @@
 'use client'
 
-import React, { useState } from 'react'
 import Link from 'next/link'
+import { useState } from 'react'
 import Modal from './Modal'
+import { useLanguage } from '@/components/language/LanguageProvider'
 
-type Notice = {
-  title: string
-  description: string
-} | null
+const copy = {
+  en: {
+    badge: 'Built for farmers, buyers and agricultural stores in Nigeria',
+    headingLead: "Know what's in stock",
+    headingAccent: 'before you travel.',
+    intro:
+      'Check live agricultural store stock before you travel. Accounts and the store catalogue are open now; pickup reservations and farmer produce listings are being built next.',
+    getStarted: 'Get started',
+    sellProduce: "I'm a farmer — sell produce",
+    highlights: ['Live store stock and prices', 'Email and password sign-in'],
+    cardTitle: 'Sample store inventory',
+    cardSubtitle: 'Illustration, not live data',
+    preview: 'Preview',
+    cardItems: [
+      { name: 'NPK fertilizer · 50 kg', status: 'In stock', tone: 'text-brand-100' },
+      { name: 'Hybrid maize seed · 25 kg', status: 'In stock', tone: 'text-brand-100' },
+      { name: 'Knapsack sprayer · 16 L', status: 'Low stock', tone: 'text-amber-200' },
+    ],
+    cardNote: 'Reservations will hold an item for 24 hours once the feature is released.',
+    produceNoticeTitle: 'Selling produce is not available yet',
+    produceNoticeBody:
+      'You can create an account and browse store stock today. The farmer produce listing flow is still being built, so this button does not start a listing or a sale.',
+    notBuiltBadge: 'Not built yet',
+  },
+  pidgin: {
+    badge: 'For farmers, buyers and agric stores for Nigeria',
+    headingLead: 'Know wetin dey stock',
+    headingAccent: 'before you waka go.',
+    intro:
+      'Check live stock for agric store before you travel. Account and store catalogue dey open now; pickup reservation and farmer produce listing dey come soon.',
+    getStarted: 'Start now',
+    sellProduce: 'I be farmer — sell produce',
+    highlights: ['Live store stock and price', 'Email and password sign-in'],
+    cardTitle: 'Sample store stock',
+    cardSubtitle: 'Na example, no be live data',
+    preview: 'Preview',
+    cardItems: [
+      { name: 'NPK fertilizer · 50 kg', status: 'Dey stock', tone: 'text-brand-100' },
+      { name: 'Hybrid maize seed · 25 kg', status: 'Dey stock', tone: 'text-brand-100' },
+      { name: 'Knapsack sprayer · 16 L', status: 'Small remain', tone: 'text-amber-200' },
+    ],
+    cardNote: 'Reservation go hold item for 24 hours when we launch am.',
+    produceNoticeTitle: 'Selling produce never ready',
+    produceNoticeBody:
+      'You can make account and check store stock today. The farmer produce listing flow still dey build, so this button no start listing or sale.',
+    notBuiltBadge: 'Never ready',
+  },
+} as const
 
 export default function Hero() {
-  const [notice, setNotice] = useState<Notice>(null)
+  const { language } = useLanguage()
+  const [showProduceNotice, setShowProduceNotice] = useState(false)
+  const text = copy[language]
 
   return (
     <>
@@ -20,22 +67,19 @@ export default function Hero() {
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
-            {/* Copy & calls to action */}
             <div className="text-center lg:col-span-7 lg:text-left">
               <p className="inline-flex items-center gap-2 rounded-full bg-brand-100 px-3.5 py-1.5 text-xs font-semibold text-brand-800">
                 <span className="h-2 w-2 rounded-full bg-brand-600" aria-hidden="true" />
-                Built for farmers, buyers and agricultural stores in Nigeria
+                {text.badge}
               </p>
 
               <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-gray-900 sm:text-5xl lg:text-5xl xl:text-6xl">
-                Know what&apos;s in stock{' '}
-                <span className="text-brand-700">before you travel.</span>
+                {text.headingLead}{' '}
+                <span className="text-brand-700">{text.headingAccent}</span>
               </h1>
 
               <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-gray-600 sm:text-xl lg:mx-0">
-                Check live agricultural store stock before you travel. Accounts and the
-                store catalogue are open now; pickup reservations and farmer produce
-                listings are being built next.
+                {text.intro}
               </p>
 
               <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
@@ -43,7 +87,7 @@ export default function Hero() {
                   href="/signup"
                   className="inline-flex w-full items-center justify-center rounded-xl bg-brand-600 px-8 py-4 text-base font-semibold text-white shadow-lg shadow-brand-600/20 transition hover:bg-brand-700 sm:w-auto"
                 >
-                  Get started
+                  {text.getStarted}
                   <svg
                     className="ml-2 h-5 w-5"
                     viewBox="0 0 24 24"
@@ -60,28 +104,20 @@ export default function Hero() {
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setNotice({
-                      title: 'Selling produce is not available yet',
-                      description:
-                        'You can create an account and browse store stock today. The farmer produce listing flow is still being built, so this button does not start a listing or a sale.',
-                    })
-                  }
+                  onClick={() => setShowProduceNotice(true)}
                   className="inline-flex w-full items-center justify-center rounded-xl border border-gray-300 bg-white px-8 py-4 text-base font-semibold text-gray-800 shadow-sm transition hover:bg-gray-50 sm:w-auto"
                 >
-                  I&apos;m a farmer — sell produce
+                  {text.sellProduce}
                 </button>
               </div>
 
               <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-medium text-gray-600 lg:justify-start">
-                <li className="flex items-center gap-2">
-                  <CheckIcon />
-                  Live store stock and prices
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckIcon />
-                  Email and password sign-in
-                </li>
+                {text.highlights.map((highlight) => (
+                  <li key={highlight} className="flex items-center gap-2">
+                    <CheckIcon />
+                    {highlight}
+                  </li>
+                ))}
               </ul>
             </div>
 
@@ -108,33 +144,31 @@ export default function Hero() {
                       </svg>
                     </span>
                     <div>
-                      <p className="text-sm font-bold">Sample store inventory</p>
-                      <p className="text-xs text-brand-100">Illustration, not live data</p>
+                      <p className="text-sm font-bold">{text.cardTitle}</p>
+                      <p className="text-xs text-brand-100">{text.cardSubtitle}</p>
                     </div>
                   </div>
                   <span className="rounded-full border border-white/25 bg-white/10 px-2.5 py-1 text-[11px] font-semibold">
-                    Preview
+                    {text.preview}
                   </span>
                 </div>
 
                 <ul className="mt-5 space-y-3">
-                  {[
-                    { name: 'NPK fertilizer · 50 kg', status: 'In stock', tone: 'text-brand-100' },
-                    { name: 'Hybrid maize seed · 25 kg', status: 'In stock', tone: 'text-brand-100' },
-                    { name: 'Knapsack sprayer · 16 L', status: 'Low stock', tone: 'text-amber-200' },
-                  ].map((item) => (
+                  {text.cardItems.map((item) => (
                     <li
                       key={item.name}
                       className="flex items-center justify-between gap-3 rounded-2xl bg-white/10 px-4 py-3"
                     >
                       <span className="text-sm font-semibold">{item.name}</span>
-                      <span className={`shrink-0 text-xs font-bold ${item.tone}`}>{item.status}</span>
+                      <span className={`shrink-0 text-xs font-bold ${item.tone}`}>
+                        {item.status}
+                      </span>
                     </li>
                   ))}
                 </ul>
 
                 <p className="mt-5 border-t border-white/20 pt-4 text-xs text-brand-100">
-                  Reservations will hold an item for 24 hours once the feature is released.
+                  {text.cardNote}
                 </p>
               </div>
             </div>
@@ -142,12 +176,12 @@ export default function Hero() {
         </div>
       </section>
 
-      {notice && (
+      {showProduceNotice && (
         <Modal
-          title={notice.title}
-          badge="Not built yet"
-          description={notice.description}
-          onClose={() => setNotice(null)}
+          title={text.produceNoticeTitle}
+          badge={text.notBuiltBadge}
+          description={text.produceNoticeBody}
+          onClose={() => setShowProduceNotice(false)}
         />
       )}
     </>

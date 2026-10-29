@@ -4,7 +4,7 @@ import './globals.css'
 export const metadata: Metadata = {
   title: 'Argomart — Know what’s in stock before you travel',
   description:
-    'Argomart is an agricultural marketplace for Nigeria. Check store stock, reserve items for pickup and discover produce listed by farmers.',
+    'Argomart is an agricultural marketplace for Nigeria. Create an account and check live store stock and prices before you travel.',
 }
 
 export default function RootLayout({

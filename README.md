@@ -10,6 +10,8 @@ part of this step.
 ## What works today
 
 - Landing page (kept from Step 1) with working links to sign up and log in.
+- An English / Nigerian Pidgin switch across the landing page. The choice is stored in a
+  cookie, so it survives a refresh.
 - Email/password sign-up, login, logout and email confirmation callback.
 - A `farmer` profile is created automatically for every new account. New accounts can
   never choose their own role or store.
@@ -40,6 +42,21 @@ part of this step.
 - Tailwind CSS 3
 - Supabase (Postgres, Auth, Realtime) via `@supabase/supabase-js` and `@supabase/ssr`
 - ESLint 9 and Vitest
+
+## Verification status
+
+Verified locally:
+
+- `npm run lint` passes.
+- `npm test` passes (33 unit tests for pure logic).
+- `npm run build` passes.
+- The landing page, auth links and English/Pidgin switch were checked in a local browser;
+  the language choice persists in a cookie after a refresh.
+
+**Not verified:** no Supabase project or credentials were used. Live authentication,
+email confirmation, Row Level Security, the catalogue and realtime updates have **not**
+been run against a database. Treat those as implemented-but-unverified until you connect
+a development project and repeat the checks below.
 
 ## Local setup
 
@@ -246,6 +263,7 @@ components/
   app/                    App shell, setup and role-recovery screens
   auth/                   Auth layout and forms
   catalogue/              Filters, cards, skeleton, realtime signal, retry
+  language/               Landing-page language provider (English / Pidgin)
   staff/                  Product manager, row editor, forms, stock badge
   ui/                     Field, Alert, SubmitButton
   ...                     Step 1 landing sections
@@ -256,6 +274,7 @@ lib/
   validation/             Shared form/product validation
   catalogue.ts, staff.ts  Server-side read helpers
   format.ts, search.ts    Pure formatting, stock status and search helpers
+  language.ts             Language type, cookie name and normaliser
 supabase/
   migrations/             Schema and RLS
   seed.sql                Optional development sample data
