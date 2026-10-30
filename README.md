@@ -77,6 +77,21 @@ number and Paystack bank code; Argomart stores only the returned recipient code,
 name, and last four account digits. Owners can review payout requests at
 `/app/staff/payouts`. Test transfers do not move real funds.
 
+### Reservation expiry on Vercel Hobby
+
+Vercel Hobby only accepts cron schedules that run once per day, while Argomart
+checks reservation deadlines every minute. Use an external scheduler such as
+[cron-job.org](https://cron-job.org/) for this job:
+
+- URL: `https://<your-production-domain>/api/cron/expire-reservations`
+- Method: `GET`
+- Schedule: every minute
+- Header: `Authorization: Bearer <CRON_SECRET>`
+
+Set a long random `CRON_SECRET` in the Vercel Production environment and use the same
+value in the scheduler's custom request header. Never commit the secret. The endpoint
+also retries pending pickup-expiry refunds and transactional emails.
+
 ## Verification status
 
 Verified locally:
