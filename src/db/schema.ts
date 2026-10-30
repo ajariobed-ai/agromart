@@ -1,8 +1,10 @@
 import {
   bigint,
+  boolean,
   check,
   foreignKey,
   index,
+  integer,
   pgEnum,
   pgTable,
   smallint,
@@ -21,6 +23,9 @@ export const reportStatus = pgEnum('report_status', ['open', 'resolved'])
 export const listingCategory = pgEnum('listing_category', [
   'vegetables', 'tubers', 'grains', 'fruits', 'fertilizer', 'other',
 ])
+export const checkoutStatus = pgEnum('checkout_status', ['pending', 'paid', 'cancelled'])
+export const paymentMode = pgEnum('payment_mode', ['demo'])
+export const reservationStatus = pgEnum('reservation_status', ['confirmed', 'cancelled'])
 
 export const stores = pgTable('stores', {
   id: uuid('id').defaultRandom().primaryKey(),
@@ -74,9 +79,13 @@ export const listings = pgTable(
     title: text('title').notNull(),
     category: listingCategory('category').notNull().default('other'),
     quantityText: text('quantity_text').notNull(),
+    unit: text('unit').notNull().default('item'),
+    availableQuantity: integer('available_quantity').notNull().default(1),
     priceKobo: bigint('price_kobo', { mode: 'bigint' }).notNull(),
     state: text('state').notNull(),
     photoUrl: text('photo_url'),
+    isDemo: boolean('is_demo').notNull().default(false),
+    priceSourceUrl: text('price_source_url'),
     status: listingStatus('status').notNull().default('active'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -97,10 +106,38 @@ export const listings = pgTable(
       table.sellerId
     ),
     check('listings_price_kobo_positive', sql`${table.priceKobo} > 0`),
+    check('listings_available_quantity_nonnegative', sql`${table.availableQuantity} >= 0`),
+    check('listings_unit_not_empty', sql`length(trim(${table.unit})) > 0`),
     index('listings_store_id_idx').on(table.storeId),
     index('listings_status_idx').on(table.status),
     index('listings_seller_id_idx').on(table.sellerId),
     index('listings_category_idx').on(table.category),
+  ]
+)
+
+export const checkouts = pgTable(
+  'checkouts',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    storeId: uuid('store_id').notNull(),
+    buyerId: text('buyer_id').notNull(),
+    amountKobo: bigint('amount_kobo', { mode: 'bigint' }).notNull(),
+    feeKobo: bigint('fee_kobo', { mode: 'bigint' }).notNull(),
+    status: checkoutStatus('status').notNull().default('pending'),
+    paymentMode: paymentMode('payment_mode').notNull().default('demo'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    paidAt: timestamp('paid_at', { withTimezone: true }),
+  },
+  (table) => [
+    foreignKey({ name: 'checkouts_store_id_fk', columns: [table.storeId], foreignColumns: [stores.id] }).onDelete('restrict'),
+    foreignKey({ name: 'checkouts_buyer_store_fk', columns: [table.storeId, table.buyerId], foreignColumns: [profiles.storeId, profiles.id] }).onDelete('restrict'),
+    unique('checkouts_store_id_id_unique').on(table.storeId, table.id),
+    check('checkouts_amount_positive', sql`${table.amountKobo} > 0`),
+    check('checkouts_fee_nonnegative', sql`${table.feeKobo} >= 0`),
+    check('checkouts_fee_not_over_amount', sql`${table.feeKobo} <= ${table.amountKobo}`),
+    index('checkouts_store_id_idx').on(table.storeId),
+    index('checkouts_buyer_id_idx').on(table.buyerId),
+    index('checkouts_status_idx').on(table.status),
   ]
 )
 
@@ -110,6 +147,9 @@ export const orders = pgTable(
     id: uuid('id').defaultRandom().primaryKey(),
     storeId: uuid('store_id').notNull(),
     listingId: uuid('listing_id').notNull(),
+    checkoutId: uuid('checkout_id'),
+    quantity: integer('quantity').notNull().default(1),
+    unitPriceKobo: bigint('unit_price_kobo', { mode: 'bigint' }).notNull(),
     buyerId: text('buyer_id').notNull(),
     sellerId: text('seller_id').notNull(),
     amountKobo: bigint('amount_kobo', { mode: 'bigint' }).notNull(),
@@ -120,6 +160,11 @@ export const orders = pgTable(
     paidAt: timestamp('paid_at', { withTimezone: true }),
   },
   (table) => [
+    foreignKey({
+      name: 'orders_checkout_store_fk',
+      columns: [table.storeId, table.checkoutId],
+      foreignColumns: [checkouts.storeId, checkouts.id],
+    }).onDelete('restrict'),
     foreignKey({
       name: 'orders_store_id_fk',
       columns: [table.storeId],
@@ -140,9 +185,32 @@ export const orders = pgTable(
     check('orders_amount_kobo_positive', sql`${table.amountKobo} > 0`),
     check('orders_fee_kobo_nonnegative', sql`${table.feeKobo} >= 0`),
     check('orders_fee_not_over_amount', sql`${table.feeKobo} <= ${table.amountKobo}`),
+    check('orders_quantity_positive', sql`${table.quantity} > 0`),
+    check('orders_unit_price_positive', sql`${table.unitPriceKobo} > 0`),
     index('orders_store_id_idx').on(table.storeId),
     index('orders_status_idx').on(table.status),
     index('orders_seller_id_idx').on(table.sellerId),
+    index('orders_checkout_id_idx').on(table.checkoutId),
+  ]
+)
+
+export const reservations = pgTable(
+  'reservations',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    storeId: uuid('store_id').notNull(),
+    checkoutId: uuid('checkout_id').notNull(),
+    buyerId: text('buyer_id').notNull(),
+    status: reservationStatus('status').notNull().default('confirmed'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({ name: 'reservations_checkout_store_fk', columns: [table.storeId, table.checkoutId], foreignColumns: [checkouts.storeId, checkouts.id] }).onDelete('restrict'),
+    foreignKey({ name: 'reservations_buyer_store_fk', columns: [table.storeId, table.buyerId], foreignColumns: [profiles.storeId, profiles.id] }).onDelete('restrict'),
+    uniqueIndex('reservations_checkout_unique').on(table.checkoutId),
+    index('reservations_store_id_idx').on(table.storeId),
+    index('reservations_buyer_id_idx').on(table.buyerId),
+    index('reservations_status_idx').on(table.status),
   ]
 )
 

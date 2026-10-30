@@ -9,6 +9,11 @@ export async function createListingFromDashboard(
   formData: FormData
 ): Promise<FormState> {
   const price = String(formData.get('priceNaira') ?? '').trim()
+  const availableQuantity = Number(String(formData.get('availableQuantity') ?? '').trim())
+  const unit = String(formData.get('unit') ?? '').trim()
+  if (!Number.isSafeInteger(availableQuantity) || availableQuantity < 1 || availableQuantity > 1_000_000 || !unit || unit.length > 40) {
+    return errorState('Enter a valid stock quantity and unit.')
+  }
   const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(price)
   if (!match) {
     return errorState('Enter a valid price in naira, such as 2500 or 2500.50.', {
@@ -25,7 +30,9 @@ export async function createListingFromDashboard(
     await createListing({
       title: String(formData.get('title') ?? ''),
       category: String(formData.get('category') ?? 'other') as import('@/lib/marketplace').ListingCategory,
-      quantityText: String(formData.get('quantityText') ?? ''),
+      availableQuantity,
+      unit,
+      quantityText: `${availableQuantity.toLocaleString('en-NG')} ${unit}${availableQuantity === 1 ? '' : 's'} available`,
       priceKobo: priceKobo.toString(),
       state: String(formData.get('state') ?? ''),
       photoUrl: String(formData.get('photoUrl') ?? '') || null,

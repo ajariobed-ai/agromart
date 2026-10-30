@@ -15,6 +15,13 @@
       "when": 1793316032961,
       "tag": "0001_eager_triton",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793319535925,
+      "tag": "0002_polite_logan",
+      "breakpoints": true
     }
   ]
 }
