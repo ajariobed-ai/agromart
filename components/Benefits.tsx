@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react'
 import { useLanguage } from '@/components/language/LanguageProvider'
+import Reveal from './landing/Reveal'
 
 type BenefitCopy = {
   title: string
@@ -136,34 +137,42 @@ export default function Benefits() {
   return (
     <section id="benefits" className="scroll-mt-20 bg-white py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-700">
-            {text.label}
-          </h2>
-          <p className="mt-3 font-editorial text-4xl font-light tracking-tight text-gray-900 sm:text-5xl">
-            {text.heading}
-          </p>
-          <p className="mt-4 text-lg text-gray-600">{text.subtitle}</p>
-        </div>
+        <Reveal>
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-brand-700 sm:text-sm">
+              {text.label}
+            </h2>
+            <p className="mt-3 font-editorial text-3xl font-light tracking-tight text-gray-900 sm:text-4xl md:text-5xl">
+              {text.heading}
+            </p>
+            <p className="mt-4 text-base text-gray-600 sm:text-lg">{text.subtitle}</p>
+          </div>
+        </Reveal>
 
+        {/* Pillar Grid: 4 equal cards with hover lift */}
         <ul className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {text.items.map((benefit, index) => (
-            <li
-              key={benefit.title}
-              className="flex h-full flex-col rounded-[18px] bg-[#F6F5EF] p-6 shadow-[0_10px_35px_rgba(15,79,62,0.06)] sm:p-7"
-            >
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#B8D2EC]/55 text-brand-700">
-                {icons[index]}
-              </span>
-              <h3 className="mt-5 text-base font-semibold text-gray-900">{benefit.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-gray-600">
-                {benefit.description}
-              </p>
+            <li key={benefit.title} className="h-full">
+              <Reveal delayMs={index * 100} className="h-full">
+                <div className="group flex h-full flex-col rounded-2xl border border-stone-200/80 bg-canvas p-6 shadow-soft transition-all duration-300 hover:-translate-y-1.5 hover:border-brand-200 hover:bg-white hover:shadow-elevated sm:p-7">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-[#0f4f3e] shadow-xs transition-colors duration-200 group-hover:bg-[#bad2c9]/60">
+                    {icons[index]}
+                  </span>
+                  <h3 className="mt-5 text-lg font-semibold text-gray-900">{benefit.title}</h3>
+                  <p className="mt-2.5 flex-1 text-sm leading-relaxed text-stone-600">
+                    {benefit.description}
+                  </p>
+                </div>
+              </Reveal>
             </li>
           ))}
         </ul>
 
-        <p className="mt-8 text-center text-sm text-gray-500">{text.note}</p>
+        <Reveal delayMs={300}>
+          <div className="mx-auto mt-12 max-w-md rounded-full bg-stone-100 px-4 py-2 text-center text-xs text-stone-500">
+            {text.note}
+          </div>
+        </Reveal>
       </div>
     </section>
   )

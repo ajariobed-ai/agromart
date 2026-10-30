@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { useLanguage } from '@/components/language/LanguageProvider'
+import Reveal from './landing/Reveal'
 
 type EnquiryType = 'general' | 'store-partnership' | 'farmer-produce' | 'reservation-support'
 
@@ -174,200 +175,211 @@ export default function ContactForm() {
   }
 
   const fieldClass = (field: keyof FormValues) =>
-    `mt-2 block w-full rounded-xl border bg-white px-4 py-3 text-sm text-gray-900 shadow-sm transition placeholder:text-gray-400 focus:outline-none focus:ring-2 ${
+    `mt-2 block w-full rounded-xl border bg-white px-4 py-3 text-sm text-gray-900 shadow-xs transition placeholder:text-stone-400 focus:outline-none focus:ring-2 ${
       errors[field]
         ? 'border-red-500 focus:border-red-500 focus:ring-red-500'
-        : 'border-gray-300 focus:border-brand-600 focus:ring-brand-600'
+        : 'border-stone-200 focus:border-brand-600 focus:ring-brand-600'
     }`
 
   return (
     <section id="contact" className="scroll-mt-20 bg-white py-20 sm:py-28">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-700">
-            {text.label}
-          </h2>
-          <p className="mt-3 font-editorial text-4xl font-light tracking-tight text-gray-900 sm:text-5xl">
-            {text.heading}
-          </p>
-          <p className="mt-4 text-lg text-gray-600">{text.subtitle}</p>
-        </div>
+        <Reveal>
+          <div className="text-center">
+            <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-brand-700 sm:text-sm">
+              {text.label}
+            </h2>
+            <p className="mt-3 font-editorial text-3xl font-light tracking-tight text-gray-900 sm:text-4xl md:text-5xl">
+              {text.heading}
+            </p>
+            <p className="mt-4 text-base text-gray-600 sm:text-lg">{text.subtitle}</p>
+          </div>
+        </Reveal>
 
-        <div className="mt-10 rounded-[18px] bg-[#F6F5EF] p-6 shadow-[0_10px_35px_rgba(15,79,62,0.06)] sm:p-8">
-          {submitted ? (
-            <div
-              role="status"
-              className="rounded-xl border border-brand-200 bg-brand-50 p-6 text-center"
-            >
-              <h3 className="text-lg font-bold text-gray-900">{text.successHeading}</h3>
-              <p className="mt-3 text-sm leading-relaxed text-gray-700">
-                {text.successBody}
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSubmitted(false)
-                  setValues(emptyForm)
-                  setErrors({})
-                }}
-                className="mt-6 rounded-xl border border-brand-600 px-5 py-2.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-100"
+        <Reveal delayMs={150}>
+          <div className="mt-12 rounded-2xl border border-stone-200/80 bg-canvas p-6 shadow-card sm:p-10">
+            {submitted ? (
+              <div
+                role="status"
+                className="rounded-xl border border-brand-200 bg-brand-50 p-8 text-center"
               >
-                {text.back}
-              </button>
-            </div>
-          ) : (
-            <form ref={formRef} onSubmit={handleSubmit} noValidate>
-              <p className="mb-6 rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">
-                <span className="font-semibold">{text.prototypeLabel}</span>{' '}
-                {text.prototypeBody}
-              </p>
-
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div className="sm:col-span-2">
-                  <label
-                    htmlFor="fullName"
-                    className="block text-sm font-semibold text-gray-900"
-                  >
-                    {text.name} <RequiredMark label={text.required} />
-                  </label>
-                  <input
-                    id="fullName"
-                    name="fullName"
-                    type="text"
-                    autoComplete="name"
-                    value={values.fullName}
-                    onChange={(event) => update('fullName', event.target.value)}
-                    aria-required="true"
-                    aria-invalid={Boolean(errors.fullName)}
-                    aria-describedby={errors.fullName ? 'fullName-error' : undefined}
-                    className={fieldClass('fullName')}
-                    placeholder={text.namePlaceholder}
-                  />
-                  {errors.fullName && (
-                    <p id="fullName-error" className="mt-2 text-sm font-medium text-red-700">
-                      {errors.fullName}
-                    </p>
-                  )}
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-100 text-[#0f4f3e]">
+                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
                 </div>
-
-                <div>
-                  <label
-                    htmlFor="phone"
-                    className="block text-sm font-semibold text-gray-900"
-                  >
-                    {text.phone} <RequiredMark label={text.required} />
-                  </label>
-                  <input
-                    id="phone"
-                    name="phone"
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    value={values.phone}
-                    onChange={(event) => update('phone', event.target.value)}
-                    aria-required="true"
-                    aria-invalid={Boolean(errors.phone)}
-                    aria-describedby={errors.phone ? 'phone-error' : undefined}
-                    className={fieldClass('phone')}
-                    placeholder={text.phonePlaceholder}
-                  />
-                  {errors.phone && (
-                    <p id="phone-error" className="mt-2 text-sm font-medium text-red-700">
-                      {errors.phone}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="email"
-                    className="block text-sm font-semibold text-gray-900"
-                  >
-                    {text.email}{' '}
-                    <span className="font-normal text-gray-500">
-                      {text.emailOptional}
-                    </span>
-                  </label>
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    value={values.email}
-                    onChange={(event) => update('email', event.target.value)}
-                    aria-invalid={Boolean(errors.email)}
-                    aria-describedby={errors.email ? 'email-error' : undefined}
-                    className={fieldClass('email')}
-                    placeholder={text.emailPlaceholder}
-                  />
-                  {errors.email && (
-                    <p id="email-error" className="mt-2 text-sm font-medium text-red-700">
-                      {errors.email}
-                    </p>
-                  )}
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label
-                    htmlFor="enquiryType"
-                    className="block text-sm font-semibold text-gray-900"
-                  >
-                    {text.enquiryType} <RequiredMark label={text.required} />
-                  </label>
-                  <select
-                    id="enquiryType"
-                    name="enquiryType"
-                    value={values.enquiryType}
-                    onChange={(event) =>
-                      update('enquiryType', event.target.value as EnquiryType)
-                    }
-                    aria-required="true"
-                    className="mt-2 block w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 shadow-sm transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600"
-                  >
-                    {text.options.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label
-                    htmlFor="message"
-                    className="block text-sm font-semibold text-gray-900"
-                  >
-                    {text.message} <RequiredMark label={text.required} />
-                  </label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    rows={5}
-                    value={values.message}
-                    onChange={(event) => update('message', event.target.value)}
-                    aria-required="true"
-                    aria-invalid={Boolean(errors.message)}
-                    aria-describedby={errors.message ? 'message-error' : undefined}
-                    className={fieldClass('message')}
-                    placeholder={text.messagePlaceholder}
-                  />
-                  {errors.message && (
-                    <p id="message-error" className="mt-2 text-sm font-medium text-red-700">
-                      {errors.message}
-                    </p>
-                  )}
-                </div>
+                <h3 className="mt-4 text-lg font-bold text-gray-900">{text.successHeading}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-gray-700">
+                  {text.successBody}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmitted(false)
+                    setValues(emptyForm)
+                    setErrors({})
+                  }}
+                  className="mt-6 rounded-full border border-brand-600 bg-white px-6 py-2.5 text-sm font-semibold text-brand-700 shadow-xs transition hover:bg-brand-50"
+                >
+                  {text.back}
+                </button>
               </div>
+            ) : (
+              <form ref={formRef} onSubmit={handleSubmit} noValidate>
+                <div className="mb-6 rounded-xl border border-amber-200/60 bg-amber-50/80 px-4 py-3 text-xs leading-relaxed text-amber-900">
+                  <span className="font-semibold">{text.prototypeLabel}</span>{' '}
+                  {text.prototypeBody}
+                </div>
 
-              <button
-                type="submit"
-                className="mt-6 min-h-12 w-full rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-brand-700 sm:w-auto sm:px-8"
-              >
-                {text.submit}
-              </button>
-            </form>
-          )}
-        </div>
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  <div className="sm:col-span-2">
+                    <label
+                      htmlFor="fullName"
+                      className="block text-sm font-semibold text-stone-800"
+                    >
+                      {text.name} <RequiredMark label={text.required} />
+                    </label>
+                    <input
+                      id="fullName"
+                      name="fullName"
+                      type="text"
+                      autoComplete="name"
+                      value={values.fullName}
+                      onChange={(event) => update('fullName', event.target.value)}
+                      aria-required="true"
+                      aria-invalid={Boolean(errors.fullName)}
+                      aria-describedby={errors.fullName ? 'fullName-error' : undefined}
+                      className={fieldClass('fullName')}
+                      placeholder={text.namePlaceholder}
+                    />
+                    {errors.fullName && (
+                      <p id="fullName-error" className="mt-2 text-xs font-medium text-red-600">
+                        {errors.fullName}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="phone"
+                      className="block text-sm font-semibold text-stone-800"
+                    >
+                      {text.phone} <RequiredMark label={text.required} />
+                    </label>
+                    <input
+                      id="phone"
+                      name="phone"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      value={values.phone}
+                      onChange={(event) => update('phone', event.target.value)}
+                      aria-required="true"
+                      aria-invalid={Boolean(errors.phone)}
+                      aria-describedby={errors.phone ? 'phone-error' : undefined}
+                      className={fieldClass('phone')}
+                      placeholder={text.phonePlaceholder}
+                    />
+                    {errors.phone && (
+                      <p id="phone-error" className="mt-2 text-xs font-medium text-red-600">
+                        {errors.phone}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="email"
+                      className="block text-sm font-semibold text-stone-800"
+                    >
+                      {text.email}{' '}
+                      <span className="font-normal text-stone-500">
+                        {text.emailOptional}
+                      </span>
+                    </label>
+                    <input
+                      id="email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      value={values.email}
+                      onChange={(event) => update('email', event.target.value)}
+                      aria-invalid={Boolean(errors.email)}
+                      aria-describedby={errors.email ? 'email-error' : undefined}
+                      className={fieldClass('email')}
+                      placeholder={text.emailPlaceholder}
+                    />
+                    {errors.email && (
+                      <p id="email-error" className="mt-2 text-xs font-medium text-red-600">
+                        {errors.email}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label
+                      htmlFor="enquiryType"
+                      className="block text-sm font-semibold text-stone-800"
+                    >
+                      {text.enquiryType} <RequiredMark label={text.required} />
+                    </label>
+                    <select
+                      id="enquiryType"
+                      name="enquiryType"
+                      value={values.enquiryType}
+                      onChange={(event) =>
+                        update('enquiryType', event.target.value as EnquiryType)
+                      }
+                      aria-required="true"
+                      className="mt-2 block w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm text-stone-900 shadow-xs transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600"
+                    >
+                      {text.options.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label
+                      htmlFor="message"
+                      className="block text-sm font-semibold text-stone-800"
+                    >
+                      {text.message} <RequiredMark label={text.required} />
+                    </label>
+                    <textarea
+                      id="message"
+                      name="message"
+                      rows={5}
+                      value={values.message}
+                      onChange={(event) => update('message', event.target.value)}
+                      aria-required="true"
+                      aria-invalid={Boolean(errors.message)}
+                      aria-describedby={errors.message ? 'message-error' : undefined}
+                      className={fieldClass('message')}
+                      placeholder={text.messagePlaceholder}
+                    />
+                    {errors.message && (
+                      <p id="message-error" className="mt-2 text-xs font-medium text-red-600">
+                        {errors.message}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-8 flex justify-end">
+                  <button
+                    type="submit"
+                    className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#0f4f3e] px-8 py-3.5 text-sm font-bold uppercase tracking-wider text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#083b2e] hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4f3e] sm:w-auto"
+                  >
+                    {text.submit}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </Reveal>
       </div>
     </section>
   )

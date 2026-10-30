@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useLanguage } from '@/components/language/LanguageProvider'
+import Reveal from './landing/Reveal'
 
 type FaqItem = {
   question: string
@@ -115,70 +116,78 @@ export default function FAQ() {
   const text = copy[language]
 
   return (
-    <section id="faq" className="scroll-mt-20 bg-[#F6F5EF] py-20 sm:py-28">
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-700">
-            {text.label}
-          </h2>
-          <p className="mt-3 font-editorial text-4xl font-light tracking-tight text-gray-900 sm:text-5xl">
-            {text.heading}
-          </p>
-          <p className="mt-4 text-lg text-gray-600">{text.subtitle}</p>
-        </div>
+    <section id="faq" className="scroll-mt-20 bg-canvas py-20 sm:py-28">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <Reveal>
+          <div className="text-center">
+            <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-brand-700 sm:text-sm">
+              {text.label}
+            </h2>
+            <p className="mt-3 font-editorial text-3xl font-light tracking-tight text-gray-900 sm:text-4xl md:text-5xl">
+              {text.heading}
+            </p>
+            <p className="mt-4 text-base text-gray-600 sm:text-lg">{text.subtitle}</p>
+          </div>
+        </Reveal>
 
-        <div className="mt-10 divide-y divide-gray-200/80 overflow-hidden rounded-[18px] bg-white px-5 sm:px-7">
-          {text.items.map((faq, index) => {
-            const isOpen = openIndex === index
-            return (
-              <div key={faq.question}>
-                <h3>
-                  <button
-                    type="button"
-                    id={`faq-trigger-${index}`}
-                    aria-expanded={isOpen}
-                    aria-controls={`faq-panel-${index}`}
-                    onClick={() => setOpenIndex(isOpen ? null : index)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left text-base font-semibold text-gray-900 transition hover:bg-gray-50 sm:px-6"
-                  >
-                    <span>{faq.question}</span>
-                    <span
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition ${
-                        isOpen
-                          ? 'rotate-180 border-brand-200 bg-brand-50 text-brand-700'
-                          : 'border-gray-200 text-gray-500'
-                      }`}
-                      aria-hidden="true"
+        <Reveal delayMs={150}>
+          <div className="mt-12 divide-y divide-stone-200/70 overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-card">
+            {text.items.map((faq, index) => {
+              const isOpen = openIndex === index
+              return (
+                <div key={faq.question} className="transition-colors">
+                  <h3>
+                    <button
+                      type="button"
+                      id={`faq-trigger-${index}`}
+                      aria-expanded={isOpen}
+                      aria-controls={`faq-panel-${index}`}
+                      onClick={() => setOpenIndex(isOpen ? null : index)}
+                      className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left text-base font-semibold text-gray-900 transition hover:bg-stone-50 sm:px-8 sm:text-lg"
                     >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="h-4 w-4"
+                      <span>{faq.question}</span>
+                      <span
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-transform duration-200 ${
+                          isOpen
+                            ? 'rotate-180 border-brand-200 bg-brand-50 text-[#0f4f3e]'
+                            : 'border-stone-200 text-stone-400'
+                        }`}
+                        aria-hidden="true"
                       >
-                        <path d="M6 9l6 6 6-6" />
-                      </svg>
-                    </span>
-                  </button>
-                </h3>
-                <div
-                  id={`faq-panel-${index}`}
-                  role="region"
-                  aria-labelledby={`faq-trigger-${index}`}
-                  hidden={!isOpen}
-                  className="px-5 pb-5 text-sm leading-relaxed text-gray-600 sm:px-6"
-                >
-                  {faq.answer}
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="h-4 w-4"
+                        >
+                          <path d="M6 9l6 6 6-6" />
+                        </svg>
+                      </span>
+                    </button>
+                  </h3>
+                  <div
+                    id={`faq-panel-${index}`}
+                    role="region"
+                    aria-labelledby={`faq-trigger-${index}`}
+                    hidden={!isOpen}
+                    className="px-6 pb-6 pt-1 text-sm leading-relaxed text-stone-600 sm:px-8 sm:text-base"
+                  >
+                    {faq.answer}
+                  </div>
                 </div>
-              </div>
-            )
-          })}
-        </div>
+              )
+            })}
+          </div>
+        </Reveal>
 
-        <p className="mt-6 text-center text-xs text-gray-500">{text.note}</p>
+        <Reveal delayMs={250}>
+          <div className="mx-auto mt-8 max-w-md rounded-full bg-stone-100 px-4 py-2 text-center text-xs text-stone-500">
+            {text.note}
+          </div>
+        </Reveal>
       </div>
     </section>
   )

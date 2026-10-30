@@ -4,19 +4,26 @@ type LogoProps = {
   /** Renders the smaller variant used in the footer. */
   compact?: boolean
   className?: string
+  variant?: 'light' | 'dark'
 }
 
 /**
  * Argomart wordmark. The sprout mark is an original inline SVG so no
  * third-party or unlicensed logo assets are needed.
  */
-export default function Logo({ compact = false, className = '' }: LogoProps) {
+export default function Logo({
+  compact = false,
+  className = '',
+  variant = 'dark',
+}: LogoProps) {
+  const isLight = variant === 'light'
+
   return (
     <span className={`flex items-center gap-2 ${className}`}>
       <span
-        className={`flex items-center justify-center rounded-xl bg-brand-600 text-white ${
+        className={`flex items-center justify-center rounded-xl text-white ${
           compact ? 'h-9 w-9' : 'h-10 w-10'
-        }`}
+        } ${isLight ? 'bg-white/15' : 'bg-brand-600'}`}
         aria-hidden="true"
       >
         <svg
@@ -40,14 +47,18 @@ export default function Logo({ compact = false, className = '' }: LogoProps) {
       </span>
       <span className="flex flex-col leading-none">
         <span
-          className={`font-bold tracking-tight text-gray-900 ${
-            compact ? 'text-lg' : 'text-xl'
-          }`}
+          className={`font-bold tracking-tight ${
+            isLight ? 'text-white' : 'text-gray-900'
+          } ${compact ? 'text-lg' : 'text-xl'}`}
         >
           Argomart
         </span>
         {!compact && (
-          <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-brand-700">
+          <span
+            className={`mt-1 text-[10px] font-semibold uppercase tracking-[0.14em] ${
+              isLight ? 'text-stone-300' : 'text-brand-700'
+            }`}
+          >
             Agricultural market
           </span>
         )}

@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import { useLanguage } from '@/components/language/LanguageProvider'
 import { useLandingAuth } from '@/components/auth/LandingAuthProvider'
 
@@ -41,50 +42,68 @@ export default function Hero() {
   return (
     <section
       id="top"
-      className="relative flex min-h-[90svh] items-center overflow-hidden bg-[#1E2A18] pb-24 pt-32 text-white sm:min-h-screen sm:pb-28 sm:pt-36"
+      className="relative flex min-h-[92svh] items-center justify-center overflow-hidden bg-[#0f4f3e] pb-24 pt-28 text-white sm:min-h-screen sm:pb-32 sm:pt-36"
     >
+      {/* Background Image using next/image with priority */}
+      <Image
+        src={farmerPhoto}
+        alt="Nigerian agricultural farmers harvesting fresh local produce"
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-[center_35%]"
+      />
+
+      {/* Dark gradient overlay for WCAG AA text contrast */}
       <div
-        className="absolute inset-0 bg-cover bg-[center_42%]"
-        style={{
-          backgroundImage: `linear-gradient(90deg, rgba(30,42,24,.4) 0%, rgba(30,42,24,.4) 100%), url("${farmerPhoto}")`,
-        }}
+        className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/55 to-[#083b2e]/90"
         aria-hidden="true"
       />
-      <div className="relative mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
+
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-4xl text-center">
-          <p className="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-white/85 sm:text-sm">
-            <span className="h-2 w-2 rounded-full bg-[#BDE35B]" aria-hidden="true" />
-            {text.eyebrow}
-          </p>
-          <h1 className="mx-auto mt-7 max-w-4xl font-editorial text-5xl font-light leading-[0.98] tracking-[-0.035em] text-white sm:text-6xl md:text-7xl lg:text-[5.5rem]">
+          {/* Eyebrow Badge */}
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 backdrop-blur-md">
+            <span className="h-2 w-2 rounded-full bg-lime animate-pulse" aria-hidden="true" />
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/90 sm:text-sm">
+              {text.eyebrow}
+            </p>
+          </div>
+
+          {/* Single H1 Headline */}
+          <h1 className="mx-auto mt-6 max-w-4xl font-editorial text-4xl font-light leading-[1.05] tracking-tight text-white sm:text-6xl md:text-7xl lg:text-[5.25rem]">
             {text.lead}{' '}
-            <span className="font-semibold">{text.accent}</span>
+            <span className="font-medium italic text-lime">{text.accent}</span>
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-white/85 sm:mt-8 sm:text-lg">
+
+          {/* Subtitle / Intro */}
+          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-stone-200 sm:text-lg sm:leading-relaxed md:text-xl">
             {text.intro}
           </p>
 
-          <div className="mx-auto mt-10 grid max-w-3xl grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-10">
-            <div className="flex flex-col items-center gap-3 sm:items-end">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/80">
+          {/* Actions */}
+          <div className="mx-auto mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
+            <div className="flex w-full flex-col items-center gap-2 sm:w-auto">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-white/70">
                 {text.buyerLabel}
-              </p>
+              </span>
               <button
                 type="button"
                 onClick={() => openAuth('signup')}
-                className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#B8D2EC] px-6 py-3 text-sm font-semibold uppercase tracking-wide text-[#0F4F3E] transition-colors hover:bg-[#c9dcf0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:w-auto"
+                className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-lime px-8 py-3.5 text-sm font-bold uppercase tracking-wider text-[#083b2e] shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#c9ea74] hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime sm:w-auto"
               >
                 {text.buyerAction}
               </button>
             </div>
-            <div className="flex flex-col items-center gap-3 sm:items-start">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/80">
+
+            <div className="flex w-full flex-col items-center gap-2 sm:w-auto">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-white/70">
                 {text.farmerLabel}
-              </p>
+              </span>
               <button
                 type="button"
                 onClick={() => openAuth('signup')}
-                className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-white px-6 py-3 text-sm font-semibold uppercase tracking-wide text-[#0F4F3E] transition-colors hover:bg-[#F6F5EF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:w-auto"
+                className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-white/30 bg-white/10 px-8 py-3.5 text-sm font-bold uppercase tracking-wider text-white backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-[#0f4f3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:w-auto"
               >
                 {text.farmerAction}
               </button>
@@ -93,13 +112,26 @@ export default function Hero() {
         </div>
       </div>
 
+      {/* Scroll indicator */}
       <a
         href="#how-it-works"
-        className="absolute bottom-6 left-1/2 inline-flex min-h-12 -translate-x-1/2 items-center gap-3 rounded-full px-4 text-xs font-medium tracking-wide text-white/80 transition hover:text-white sm:bottom-8"
+        className="group absolute bottom-6 left-1/2 inline-flex min-h-12 -translate-x-1/2 items-center gap-2.5 rounded-full border border-white/15 bg-black/25 px-5 py-2 text-xs font-medium tracking-wide text-white/80 backdrop-blur-sm transition hover:border-white/30 hover:bg-black/40 hover:text-white sm:bottom-8"
+        aria-label={text.scroll}
       >
         <span>{text.scroll}</span>
-        <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" aria-hidden="true">
-          <path d="M10 3v13m0 0 5-5m-5 5-5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <svg
+          viewBox="0 0 20 20"
+          className="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M10 3v13m0 0 5-5m-5 5-5-5"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </a>
     </section>
