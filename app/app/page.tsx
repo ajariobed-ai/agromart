@@ -86,7 +86,9 @@ export default async function DashboardPage() {
                 </div>
                 <div className="flex items-center gap-4">
                   <span className="font-semibold tabular-nums text-gray-900">{formatKobo(listing.priceKobo)}</span>
-                  <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${listing.status === 'active' ? 'bg-brand-50 text-brand-800' : 'bg-gray-100 text-gray-700'}`}>{listing.status}</span>
+                  <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${listing.status === 'active' && listing.availableQuantity > 0 ? 'bg-brand-50 text-brand-800' : 'bg-gray-100 text-gray-700'}`}>
+                    {listing.status === 'active' && listing.availableQuantity === 0 ? 'Out of stock' : listing.status}
+                  </span>
                   {listing.status !== 'removed' && (
                     <form action={removeListing.bind(null, listing.id)}>
                       <button className="rounded-lg border border-gray-300 px-3 py-2 text-xs font-semibold text-gray-700 hover:border-red-300 hover:text-red-700">Remove</button>

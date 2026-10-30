@@ -117,6 +117,31 @@ export async function removeListing(listingId: string): Promise<void> {
   revalidatePath('/app/catalogue')
 }
 
+/** Staff can pause a marketplace listing by setting stock to zero without removing it. */
+export async function setMarketplaceListingStock(formData: FormData): Promise<void> {
+  const { db, withDatabaseRetry } = await import('@/src/db')
+  const current = await requireRole('staff', 'owner')
+  const listingId = String(formData.get('listingId') ?? '').trim()
+  const rawQuantity = String(formData.get('quantity') ?? '').trim()
+  const quantity = /^\d+$/.test(rawQuantity) ? Number(rawQuantity) : Number.NaN
+  if (!/^[0-9a-f-]{36}$/i.test(listingId)) throw new Error('That listing could not be identified.')
+  if (!Number.isSafeInteger(quantity) || quantity < 0 || quantity > 1_000_000) {
+    throw new Error('Stock must be a whole number from 0 to 1,000,000.')
+  }
+
+  const updated = await withDatabaseRetry(() => db.update(listings)
+    .set({
+      availableQuantity: quantity,
+      quantityText: sql`${quantity.toLocaleString('en-NG')} || ' ' || ${listings.unit} || case when ${quantity} = 1 then '' else 's' end || ' available'`,
+    })
+    .where(and(eq(listings.id, listingId), eq(listings.storeId, current.storeId), eq(listings.status, 'active')))
+    .returning({ id: listings.id }))
+  if (!updated.length) throw new Error('Active listing not found in your store.')
+  revalidatePath('/app/staff')
+  revalidatePath('/app')
+  revalidatePath('/app/marketplace')
+}
+
 export async function listActiveListings(filters: ListingFilters = {}, cursor?: ListingCursor, limit = LISTINGS_PAGE_SIZE + 1) {
   const { db, withDatabaseRetry } = await import('@/src/db')
   const current = await getCurrentUser()
