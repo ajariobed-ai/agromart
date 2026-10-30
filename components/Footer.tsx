@@ -1,18 +1,16 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import Logo from './Logo'
-import Modal from './Modal'
 import { useLanguage } from '@/components/language/LanguageProvider'
 import { useLandingAuth } from '@/components/auth/LandingAuthProvider'
 
-type LegalPage = 'Privacy Policy' | 'Terms of Service' | 'Reservation Policy'
-
-const legalPages: LegalPage[] = [
-  'Privacy Policy',
-  'Terms of Service',
-  'Reservation Policy',
-]
+const legalPages = [
+  { href: '/privacy', label: 'privacyPolicy' },
+  { href: '/terms', label: 'termsOfService' },
+  { href: '/reservation-policy', label: 'reservationPolicy' },
+] as const
 
 const copy = {
   en: {
@@ -33,7 +31,9 @@ const copy = {
     sms: 'SMS / phone sign-in',
     partnerships: 'Store partnerships',
     legal: 'Legal',
-    placeholder: 'Placeholder',
+    privacyPolicy: 'Privacy Policy',
+    termsOfService: 'Terms of Service',
+    reservationPolicy: 'Reservation Policy',
     rights: 'All rights reserved.',
     step: 'Fresh produce, closer to home.',
     newsletterHeading: 'Stay updated with harvest arrivals',
@@ -42,8 +42,6 @@ const copy = {
     emailPlaceholder: 'Enter your email address',
     subscribe: 'Subscribe',
     newsletterThanks: 'Thank you for your interest! Newsletter service is coming soon.',
-    modalDescription: (page: LegalPage) =>
-      `This ${page.toLowerCase()} has not been written yet. It is a placeholder link; the final document will be published before reservations, deposits or payments are introduced.`,
   },
   pidgin: {
     description:
@@ -63,7 +61,9 @@ const copy = {
     sms: 'SMS / phone sign-in',
     partnerships: 'Store partnership',
     legal: 'Legal',
-    placeholder: 'Never write',
+    privacyPolicy: 'Privacy Policy',
+    termsOfService: 'Terms of Service',
+    reservationPolicy: 'Reservation Policy',
     rights: 'All rights reserved.',
     step: 'Fresh produce, closer to home.',
     newsletterHeading: 'Get update when new harvest land',
@@ -72,15 +72,12 @@ const copy = {
     emailPlaceholder: 'Put your email here',
     subscribe: 'Subscribe',
     newsletterThanks: 'Thank you! Newsletter service dey come soon.',
-    modalDescription: (page: LegalPage) =>
-      `This ${page.toLowerCase()} never write yet. Na placeholder link; final document go publish before reservation, deposit or payment start.`,
   },
 } as const
 
 export default function Footer() {
   const { language } = useLanguage()
   const { openAuth } = useLandingAuth()
-  const [legalPage, setLegalPage] = useState<LegalPage | null>(null)
   const [newsletterEmail, setNewsletterEmail] = useState('')
   const [newsletterSent, setNewsletterSent] = useState(false)
   const text = copy[language]
@@ -255,17 +252,10 @@ export default function Footer() {
               </h2>
               <ul className="mt-4 space-y-3 text-sm">
                 {legalPages.map((page) => (
-                  <li key={page}>
-                    <button
-                      type="button"
-                      onClick={() => setLegalPage(page)}
-                      className="text-left transition hover:text-white"
-                    >
-                      {page}
-                      <span className="ml-2 rounded bg-amber-900/60 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-200">
-                        {text.placeholder}
-                      </span>
-                    </button>
+                  <li key={page.href}>
+                    <Link href={page.href} className="transition hover:text-white">
+                      {text[page.label]}
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -281,14 +271,6 @@ export default function Footer() {
         </div>
       </footer>
 
-      {legalPage && (
-        <Modal
-          title={legalPage}
-          badge={text.placeholder}
-          description={text.modalDescription(legalPage)}
-          onClose={() => setLegalPage(null)}
-        />
-      )}
     </>
   )
 }

@@ -29,6 +29,7 @@ export default async function SellProducePage() {
           Add what you have, the available quantity and your price. Your listing is scoped to your Argomart store and tied to your account.
         </p>
         <div className="mt-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7">
+          <p className="mb-5 rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-950">Argomart keeps a 10% commission from each completed sale. Buyers pay your listed price; the commission is deducted from your sale proceeds before payout.</p>
           <CreateListingForm language={profile.language} />
         </div>
       </section>

@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useMemo, useState, useTransition, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
-import { createDemoCheckout, type DemoCartItem } from '@/src/server/actions'
+import { createPaystackCheckout, type CartItem } from '@/src/server/actions'
 import { formatKobo } from '@/lib/format'
 
 export type CartProduct = { id: string; title: string; unit: string; priceKobo: string; availableQuantity: number }
@@ -30,7 +30,7 @@ export function OrderCartProvider({ children, labels }: { children: ReactNode; l
     setError('')
     startTransition(async () => {
       try {
-        const checkoutId = await createDemoCheckout(entries.map(({ id, quantity }) => ({ listingId: id, quantity }) satisfies DemoCartItem))
+        const checkoutId = await createPaystackCheckout(entries.map(({ id, quantity }) => ({ listingId: id, quantity }) satisfies CartItem))
         value.clear()
         router.push(`/app/reservations?checkout=${encodeURIComponent(checkoutId)}`)
       } catch (cause) {

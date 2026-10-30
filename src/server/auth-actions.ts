@@ -7,6 +7,8 @@ import { validateLogin, validateSignup } from '@/lib/validation/auth'
 import { safeNextPath } from '@/lib/auth/redirect'
 import { createFarmerProfileAfterSignup, getNeonAuth, isNeonAuthConfigured } from './auth'
 import { cookies } from 'next/headers'
+import { randomUUID } from 'node:crypto'
+import { PLANTING_TIPS_DISMISSED_COOKIE, PLANTING_TIPS_LOGIN_COOKIE } from '@/lib/planting-tips-session'
 
 export async function signInMarketplaceUser(
   _previous: FormState,
@@ -30,6 +32,11 @@ export async function signInMarketplaceUser(
     }
     return errorState('Email or password is incorrect. Please try again.')
   }
+
+  const cookieStore = await cookies()
+  const cookieOptions = { path: '/', sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production', httpOnly: true }
+  cookieStore.set(PLANTING_TIPS_LOGIN_COOKIE, randomUUID(), cookieOptions)
+  cookieStore.delete(PLANTING_TIPS_DISMISSED_COOKIE)
 
   revalidatePath('/', 'layout')
   redirect(nextPath)
@@ -89,6 +96,9 @@ export async function signUpMarketplaceUser(
 }
 
 export async function signOutMarketplaceUser(): Promise<void> {
+  const cookieStore = await cookies()
+  cookieStore.delete(PLANTING_TIPS_LOGIN_COOKIE)
+  cookieStore.delete(PLANTING_TIPS_DISMISSED_COOKIE)
   if (isNeonAuthConfigured()) await getNeonAuth().signOut()
   revalidatePath('/', 'layout')
   redirect('/')

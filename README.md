@@ -4,8 +4,8 @@ Argomart is an agricultural marketplace for Nigeria. This repository contains **
 email/password accounts, farmer and staff roles, a live store-stock catalogue, and staff
 product management on top of the Step 1 landing page.
 
-Reservations, deposits, payments, produce checkout, AI tips and PWA features are **not**
-part of this step.
+AI tips and PWA features are **not** part of this step. Marketplace checkout is available
+in Paystack Test Mode; test transactions do not charge real money.
 
 ## What works today
 
@@ -24,12 +24,15 @@ part of this step.
   read-only stock table at `/app/staff/stock`.
 - Staff can add, edit, update quantity, hide and re-show products for **their own store
   only**, enforced by Postgres Row Level Security.
+- Farmers can check out another seller's items through Paystack Test Mode. Payment is
+  verified server-side before stock changes or a reservation is confirmed.
+- Completed sales credit 90% of the listed sale amount to the farmer and record a 10%
+  Argomart commission. Farmers can add a Paystack payout recipient and request payouts;
+  owners can initiate test transfers and review their status.
 
 ## Not built yet
 
-- Reservations and pickup holds
-- Deposits, Paystack or any payments
-- Farmer produce listings and seller payouts
+- Deposits and live-mode payments
 - SMS / phone-number sign-in
 - Password reset screens (Supabase's default reset flow is not wired up yet)
 - Admin screens for creating stores or assigning staff (use SQL/dashboard)
@@ -60,18 +63,28 @@ out of source control. Generate reviewed SQL migrations with
 initial store/settings rows with `npm run db:seed`.
 
 The login and signup forms, farmer dashboard, produce catalogue, farmer listing
-flow and order view use Neon Auth and the marketplace tables. The older staff
+flow, Paystack test checkout and order view use Neon Auth and the marketplace tables. The older staff
 product and stock subpages still use the legacy Supabase inventory tables.
+
+To test checkout, set `PAYSTACK_SECRET_KEY` in ignored `.env.local` to an `sk_test_`
+secret from Paystack Test Mode. Live keys are rejected. Set `NEXT_PUBLIC_SITE_URL` to
+`http://localhost:3000` locally and configure Paystack's webhook URL to
+`/api/paystack/webhook` on a publicly reachable development URL. Never put a Paystack
+secret key in client code or commit it.
+
+Farmer payouts use the same server-only test key. Farmers enter their bank account
+number and Paystack bank code; Argomart stores only the returned recipient code, bank
+name, and last four account digits. Owners can review payout requests at
+`/app/staff/payouts`. Test transfers do not move real funds.
 
 ## Verification status
 
 Verified locally:
 
-- `npm run lint` passes.
-- `npm test` passes (33 unit tests for pure logic).
-- `npm run build` passes.
-- The landing page, auth links and English/Pidgin switch were checked in a local browser;
-  the language choice persists in a cookie after a refresh.
+- TypeScript compilation and the production build pass.
+- All 44 tests pass; lint passes for the changed feature files.
+- Full-repository lint still reports two existing React hook errors in
+  `components/landing/CountUp.tsx` and `components/landing/Reveal.tsx`.
 
 **Not verified:** no Supabase project or credentials were used. Live authentication,
 email confirmation, Row Level Security, the catalogue and realtime updates have **not**

@@ -8,6 +8,7 @@ type ModalProps = {
   children?: ReactNode
   wide?: boolean
   onClose: () => void
+  closeLabel?: string
   /** Optional small badge shown next to the title, e.g. "Placeholder". */
   badge?: string
 }
@@ -19,7 +20,7 @@ const FOCUSABLE =
  * Small accessible modal: locks background scrolling, keeps Tab focus inside,
  * closes on Escape or backdrop click, and restores focus to the trigger.
  */
-export default function Modal({ title, description, children, onClose, badge, wide = false }: ModalProps) {
+export default function Modal({ title, description, children, onClose, badge, closeLabel = 'Close', wide = false }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
 
@@ -110,7 +111,7 @@ export default function Modal({ title, description, children, onClose, badge, wi
             onClick={onClose}
             className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700"
           >
-            Close
+            {closeLabel}
           </button>
         </div>
       </div>

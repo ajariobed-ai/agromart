@@ -15,7 +15,6 @@ const copy = {
     heading: 'Frequently asked questions',
     subtitle:
       'A few details about joining, browsing and selling on Argomart.',
-    note: 'Argomart is an early marketplace build. Checkout and payment verification are not available yet.',
     items: [
       {
         question: 'What is Argomart?',
@@ -35,7 +34,7 @@ const copy = {
       {
         question: 'Can I pay for produce on Argomart?',
         answer:
-          'No. Checkout and payment verification are not available yet. Do not send payment based only on an unverified message or listing.',
+          'Yes. Pay securely through Paystack checkout. Depending on the order, you can pay in full or reserve with a deposit and pay the balance before the reservation deadline.',
       },
       {
         question: 'How can farmers sell produce?',
@@ -50,7 +49,7 @@ const copy = {
       {
         question: 'Are payments handled here?',
         answer:
-          'No. Checkout and payment verification are still being prepared. Please confirm availability and payment arrangements directly with the seller.',
+          'Yes. Payments are verified through Paystack. Your order page shows its payment and pickup status.',
       },
       {
         question: 'How can a store contact Argomart?',
@@ -64,7 +63,6 @@ const copy = {
     heading: 'Questions people dey ask',
     subtitle:
       'Small details about joining, browsing and selling for Argomart.',
-    note: 'Argomart still dey early stage. Checkout and payment check no dey ready yet.',
     items: [
       {
         question: 'Wetin be Argomart?',
@@ -84,7 +82,7 @@ const copy = {
       {
         question: 'I fit pay for produce for Argomart?',
         answer:
-          'No. Checkout and payment check no dey ready yet. No send payment based only on message or listing wey nobody verify.',
+          'Yes. You fit pay through Paystack checkout. For some orders, you fit pay full amount or use deposit reserve and pay balance before deadline.',
       },
       {
         question: 'How farmer fit sell produce?',
@@ -99,7 +97,7 @@ const copy = {
       {
         question: 'Argomart dey handle payment?',
         answer:
-          'No. Checkout and payment check still dey prepare. Abeg confirm availability and payment arrangement directly with seller.',
+          'Yes. Paystack dey verify payments. Your order page go show payment and pickup status.',
       },
       {
         question: 'How I go contact Argomart?',
@@ -183,11 +181,6 @@ export default function FAQ() {
           </div>
         </Reveal>
 
-        <Reveal delayMs={250}>
-          <div className="mx-auto mt-8 max-w-md rounded-full bg-stone-100 px-4 py-2 text-center text-xs text-stone-500">
-            {text.note}
-          </div>
-        </Reveal>
       </div>
     </section>
   )

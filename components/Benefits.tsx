@@ -95,8 +95,6 @@ const copy = {
           'Put your produce in front of more buyers with a simple online listing.',
       },
     ] as BenefitCopy[],
-    note:
-      'Argomart is an early marketplace build. Payment and checkout features are not available yet.',
   },
   pidgin: {
     label: 'Wetin you gain',
@@ -125,8 +123,6 @@ const copy = {
           'Show your produce to more buyers with one simple online listing.',
       },
     ] as BenefitCopy[],
-    note:
-      'Argomart still dey early stage. Payment and checkout no dey ready yet.',
   },
 } as const
 
@@ -168,11 +164,6 @@ export default function Benefits() {
           ))}
         </ul>
 
-        <Reveal delayMs={300}>
-          <div className="mx-auto mt-12 max-w-md rounded-full bg-stone-100 px-4 py-2 text-center text-xs text-stone-500">
-            {text.note}
-          </div>
-        </Reveal>
       </div>
     </section>
   )

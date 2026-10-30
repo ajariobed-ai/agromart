@@ -100,8 +100,6 @@ const copy = {
           'Farmers can add produce and update a listing when availability changes.',
       },
     ] as StepCopy[],
-    note:
-      'Argomart is an early marketplace build. Checkout and payment verification are not available yet.',
   },
   pidgin: {
     label: 'How e work',
@@ -128,8 +126,6 @@ const copy = {
           'Farmers fit add produce and update their listing when things change.',
       },
     ] as StepCopy[],
-    note:
-      'Argomart still dey early stage. Checkout and payment check no dey ready yet.',
   },
 } as const
 
@@ -199,11 +195,6 @@ export default function HowItWorks() {
           ))}
         </ol>
 
-        <Reveal delayMs={300}>
-          <div className="mx-auto mt-10 max-w-md rounded-full bg-stone-100 px-4 py-2 text-center text-xs text-stone-500">
-            {text.note}
-          </div>
-        </Reveal>
       </div>
     </section>
   )

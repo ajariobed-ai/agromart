@@ -3,9 +3,17 @@ import { redirect } from 'next/navigation'
 import SetupNotice from '@/components/app/SetupNotice'
 import { requireProfile } from '@/lib/auth/session'
 import { isNeonAuthConfigured } from '@/src/server/auth'
-import { getMyListingCounts, listMyListings } from '@/src/server/dashboard'
+import { getMyListingCounts, listMyListings, listMyPickupOrders, listMyPurchasedPickupOrders } from '@/src/server/dashboard'
 import { removeListing } from '@/src/server/actions'
 import { formatKobo } from '@/lib/format'
+import PickupList from '@/components/app/PickupList'
+import BuyerPickupList from '@/components/app/BuyerPickupList'
+import DepositReservations from '@/components/app/DepositReservations'
+import PlantingTips from '@/components/app/PlantingTips'
+import { listMyDepositReservations } from '@/src/server/actions'
+import { getNigeriaMonth } from '@/lib/planting-tips'
+import { cookies } from 'next/headers'
+import { shouldShowPlantingTips, PLANTING_TIPS_DISMISSED_COOKIE, PLANTING_TIPS_LOGIN_COOKIE } from '@/lib/planting-tips-session'
 
 export default async function DashboardPage() {
   if (!isNeonAuthConfigured() || !process.env.DATABASE_URL) return <SetupNotice compact />
@@ -14,9 +22,17 @@ export default async function DashboardPage() {
   if (profile.role === 'staff' || profile.role === 'owner') {
     redirect('/app/staff')
   }
-  const [myListings, listingCounts] = await Promise.all([
+  const cookieStore = await cookies()
+  const showPlantingTips = shouldShowPlantingTips(
+    cookieStore.get(PLANTING_TIPS_LOGIN_COOKIE)?.value ?? null,
+    cookieStore.get(PLANTING_TIPS_DISMISSED_COOKIE)?.value ?? null,
+  )
+  const [myListings, listingCounts, pickupOrders, purchasedPickupOrders, depositReservations] = await Promise.all([
     listMyListings(),
     getMyListingCounts(),
+    listMyPickupOrders(),
+    listMyPurchasedPickupOrders(),
+    listMyDepositReservations(),
   ])
 
   return (
@@ -55,6 +71,14 @@ export default async function DashboardPage() {
           </div>
         ))}
       </section>
+
+      {profile.role === 'farmer' && <PlantingTips state={profile.state ?? ''} month={getNigeriaMonth()} show={showPlantingTips} />}
+
+      {profile.role === 'farmer' && <>
+        <DepositReservations items={depositReservations} />
+        <BuyerPickupList items={purchasedPickupOrders.items} itemCount={purchasedPickupOrders.itemCount} />
+        <PickupList items={pickupOrders.items} itemCount={pickupOrders.itemCount} />
+      </>}
 
       <section>
         <div className="flex items-end justify-between gap-4">
@@ -101,12 +125,6 @@ export default async function DashboardPage() {
         )}
       </section>
 
-      <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
-        <h2 className="font-semibold text-amber-950">Orders and payments</h2>
-        <p className="mt-1 text-sm leading-relaxed text-amber-900">
-          Order records and Paystack verification are being connected. Do not accept payment outside the Argomart checkout flow.
-        </p>
-      </section>
     </div>
   )
 }

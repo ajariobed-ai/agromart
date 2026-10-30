@@ -27,7 +27,7 @@ export default async function StaffDashboardPage() {
         </div>
         <div className="flex flex-wrap gap-3">
           <Link href="/app/catalogue" className="rounded-xl border border-gray-300 bg-white px-5 py-3 text-sm font-semibold text-gray-800 transition hover:bg-gray-50">Browse marketplace</Link>
-          <Link href="/app/reservations" className="rounded-xl bg-brand-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800">Review orders</Link>
+          <Link href="/app/staff/orders" className="rounded-xl bg-brand-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800">Review orders</Link>
         </div>
       </section>
 

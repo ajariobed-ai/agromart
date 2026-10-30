@@ -28,6 +28,7 @@ const farmerNav: NavItem[] = [
     label: 'Sell produce',
     description: 'Publish and manage produce listings.',
   },
+  { href: '/app/earnings', label: 'Sales & payouts', description: 'Track your sales, commission and payout requests.' },
   {
     href: '/app/profile',
     label: 'Profile',
@@ -43,7 +44,7 @@ const staffNav: NavItem[] = [
     description: 'Review and remove produce listings for your store.',
   },
   {
-    href: '/app/reservations',
+    href: '/app/staff/orders',
     label: 'Orders',
     description: 'View store orders and payment status.',
   },
@@ -55,7 +56,8 @@ const staffNav: NavItem[] = [
 ]
 
 export function navigationForRole(role: UserRole): NavItem[] {
-  return role === 'staff' || role === 'owner' ? staffNav : farmerNav
+  if (role === 'owner') return [...staffNav, { href: '/app/staff/payouts', label: 'Farmer payouts', description: 'Review farmer payout requests and send test transfers.' }]
+  return role === 'staff' ? staffNav : farmerNav
 }
 
 export function isActivePath(pathname: string, href: string): boolean {

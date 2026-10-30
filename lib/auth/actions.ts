@@ -9,8 +9,13 @@ import { getCurrentUser } from './session'
 import { getNeonAuth, isNeonAuthConfigured } from '@/src/server/auth'
 import { profiles } from '@/src/db/schema'
 import { and, eq } from 'drizzle-orm'
+import { cookies } from 'next/headers'
+import { PLANTING_TIPS_DISMISSED_COOKIE, PLANTING_TIPS_LOGIN_COOKIE } from '@/lib/planting-tips-session'
 
 export async function signOutAction(): Promise<void> {
+  const cookieStore = await cookies()
+  cookieStore.delete(PLANTING_TIPS_LOGIN_COOKIE)
+  cookieStore.delete(PLANTING_TIPS_DISMISSED_COOKIE)
   if (isNeonAuthConfigured()) await getNeonAuth().signOut()
   revalidatePath('/', 'layout')
   redirect('/')
