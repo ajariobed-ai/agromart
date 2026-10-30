@@ -22,7 +22,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
     const totalKobo = (BigInt(checkout.amountKobo) + BigInt(checkout.feeKobo)).toString()
     return <div className="mx-auto max-w-3xl">
       <Link href="/app/marketplace" className="text-sm font-bold text-brand-700">← {t.continueShopping}</Link>
-      <p className="mt-6 text-sm font-semibold uppercase tracking-wider text-brand-700">{t.demo} · {t.orderReview}</p>
+      <p className="mt-6 text-sm font-semibold uppercase tracking-wider text-brand-700">{t.orderReview}</p>
       <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-gray-900">{t.orderReview}</h1>
       <div className="mt-6 rounded-2xl bg-white p-5 shadow-sm sm:p-7">
         <ul className="divide-y divide-gray-100">
