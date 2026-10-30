@@ -22,15 +22,19 @@ export async function signInMarketplaceUser(
     return errorState('Check the highlighted fields and try again.', fieldErrors)
   }
   if (!isNeonAuthConfigured()) {
-    return errorState('Neon Auth is not configured. Add its server variables to .env.local.')
+    return errorState('Neon Auth is not configured on this server. Add NEON_AUTH_BASE_URL and NEON_AUTH_COOKIE_SECRET to environment variables.')
   }
 
   const { error } = await getNeonAuth().signIn.email({ email, password })
   if (error) {
+    console.error('[auth-action] signIn error:', error)
     if (/not verified|email.*confirm/i.test(error.message ?? '')) {
       return errorState('Confirm your email address before logging in.')
     }
-    return errorState('Email or password is incorrect. Please try again.')
+    if (/origin|cors|network|fetch|connect/i.test(error.message ?? '')) {
+      return errorState(`Authentication error: ${error.message}. Ensure your Vercel domain is added to Neon Auth allowed origins.`)
+    }
+    return errorState(error.message || 'Email or password is incorrect. Please try again.')
   }
 
   const cookieStore = await cookies()

@@ -40,20 +40,44 @@ export async function saveProfileAction(
   }
 
   try {
-    const [{ db, withDatabaseRetry }, { getCurrentProfile }] = await Promise.all([
+    const [{ db, withDatabaseRetry }, { getCurrentProfile }, { stores }] = await Promise.all([
       import('@/src/db'),
       import('./session'),
+      import('@/src/db/schema'),
     ])
     const profile = await getCurrentProfile()
-    if (!profile) return errorState('Your marketplace profile is missing. Contact support.')
-    await withDatabaseRetry(() =>
-      db
-        .update(profiles)
-        .set({ fullName, phone: phone || null, state })
-        .where(and(eq(profiles.id, user.id), eq(profiles.storeId, profile.store_id)))
-    )
-  } catch {
-    return errorState('We could not save your profile. Check the Neon connection and try again.')
+    if (!profile) {
+      const [store] = await withDatabaseRetry(() => db.select({ id: stores.id }).from(stores).limit(1))
+      if (!store) return errorState('Database store is not initialized.')
+      await withDatabaseRetry(() =>
+        db
+          .insert(profiles)
+          .values({
+            id: user.id,
+            storeId: store.id,
+            role: 'farmer',
+            fullName,
+            phone: phone || null,
+            state,
+            email: user.email ?? null,
+            language: 'en',
+          })
+          .onConflictDoUpdate({
+            target: profiles.id,
+            set: { fullName, phone: phone || null, state },
+          })
+      )
+    } else {
+      await withDatabaseRetry(() =>
+        db
+          .update(profiles)
+          .set({ fullName, phone: phone || null, state })
+          .where(and(eq(profiles.id, user.id), eq(profiles.storeId, profile.store_id)))
+      )
+    }
+  } catch (err) {
+    console.error('[auth-action] saveProfileAction error:', err)
+    return errorState('We could not save your profile. Check the database connection and try again.')
   }
 
   revalidatePath('/app', 'layout')
