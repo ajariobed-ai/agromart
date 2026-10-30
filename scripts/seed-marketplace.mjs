@@ -26,7 +26,10 @@ const okraPhoto = 'https://images.unsplash.com/photo-1583830123146-248ed4a8e1e1?
 const groundnutPhoto = 'https://images.unsplash.com/photo-1524594345772-c953a3ae53e8?auto=format&fit=crop&w=900&q=80'
 const npkPhoto = 'https://store.veggieconcept.ng/wp-content/uploads/2022/02/NPK-20-10-10-fertilizer-225x300.png'
 const ureaPhoto = 'https://store.veggieconcept.ng/wp-content/uploads/2022/02/Urea-Fertilizer-300x300.png'
-const fertilizerPhoto = 'https://goldenagriinputs.com/_nuxt/img/white-bag.8ec937f.png'
+const npk151515Photo = 'https://store.veggieconcept.ng/wp-content/uploads/2022/02/NPK-15-15-15-fertilizer-249x300.png'
+const mopPhoto = 'https://store.veggieconcept.ng/wp-content/uploads/2022/02/muriate-of-potash-fertilizer-300x300.jpg'
+const sspPhoto = 'https://store.veggieconcept.ng/wp-content/uploads/2022/02/Single-Super-Phosphate-Fertilizer-SSP-225x300.jpeg'
+const potassiumNitratePhoto = 'https://store.veggieconcept.ng/wp-content/uploads/2022/02/potassium-nitrate-fertilizer-1.jpg'
 
 // priceNaira is the displayed unit price; database values are integer kobo.
 const listings = [
@@ -39,10 +42,10 @@ const listings = [
   { id:'10000000-0000-4000-8000-000000000007', title:'White yam', category:'tubers', unit:'tuber', stock:100, priceNaira:200, state:'Benue', seller:0, daysAgo:2, photo:sweetPotatoPhoto },
   { id:'10000000-0000-4000-8000-000000000008', title:'Groundnuts', category:'other', unit:'cup', stock:200, priceNaira:100, state:'Kano', seller:1, daysAgo:3, photo:groundnutPhoto },
   { id:'10000000-0000-4000-8000-000000000009', title:'Urea fertilizer (46:0:0)', category:'fertilizer', unit:'50 kg bag', stock:5, priceNaira:47500, state:'Kaduna', seller:1, daysAgo:0, photo:ureaPhoto, source:'https://store.veggieconcept.ng/product/urea-fertilizer-50kg/' },
-  { id:'10000000-0000-4000-8000-000000000010', title:'NPK 15:15:15 fertilizer', category:'fertilizer', unit:'50 kg bag', stock:5, priceNaira:56500, state:'Oyo', seller:0, daysAgo:1, photo:fertilizerPhoto, source:'https://store.veggieconcept.ng/product/npk-15-15-15-fertilizer/' },
-  { id:'10000000-0000-4000-8000-000000000011', title:'Muriate of potash (MOP)', category:'fertilizer', unit:'50 kg bag', stock:5, priceNaira:45000, state:'Kano', seller:1, daysAgo:1, photo:fertilizerPhoto, source:'https://store.veggieconcept.ng/product/muriate-of-potash-mop-fertilizer/' },
-  { id:'10000000-0000-4000-8000-000000000012', title:'Single super phosphate (SSP)', category:'fertilizer', unit:'50 kg bag', stock:5, priceNaira:25000, state:'Enugu', seller:0, daysAgo:2, photo:fertilizerPhoto, source:'https://store.veggieconcept.ng/product/single-super-phosphate-fertilizer-ssp-50kg/' },
-  { id:'10000000-0000-4000-8000-000000000013', title:'Potassium nitrate fertilizer', category:'fertilizer', unit:'25 kg bag', stock:4, priceNaira:95000, state:'Oyo', seller:1, daysAgo:2, photo:fertilizerPhoto, source:'https://store.veggieconcept.ng/product/potassium-nitrate-fertilizer-25kg/' },
+  { id:'10000000-0000-4000-8000-000000000010', title:'NPK 15:15:15 fertilizer', category:'fertilizer', unit:'50 kg bag', stock:5, priceNaira:56500, state:'Oyo', seller:0, daysAgo:1, photo:npk151515Photo, source:'https://store.veggieconcept.ng/product/npk-15-15-15-fertilizer/' },
+  { id:'10000000-0000-4000-8000-000000000011', title:'Muriate of potash (MOP)', category:'fertilizer', unit:'50 kg bag', stock:5, priceNaira:45000, state:'Kano', seller:1, daysAgo:1, photo:mopPhoto, source:'https://store.veggieconcept.ng/product/muriate-of-potash-mop-fertilizer/' },
+  { id:'10000000-0000-4000-8000-000000000012', title:'Single super phosphate (SSP)', category:'fertilizer', unit:'50 kg bag', stock:5, priceNaira:25000, state:'Enugu', seller:0, daysAgo:2, photo:sspPhoto, source:'https://store.veggieconcept.ng/product/single-super-phosphate-fertilizer-ssp-50kg/' },
+  { id:'10000000-0000-4000-8000-000000000013', title:'Potassium nitrate fertilizer', category:'fertilizer', unit:'25 kg bag', stock:4, priceNaira:95000, state:'Oyo', seller:1, daysAgo:2, photo:potassiumNitratePhoto, source:'https://store.veggieconcept.ng/product/potassium-nitrate-fertilizer-25kg/' },
 ]
 
 for (const item of listings) {
