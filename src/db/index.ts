@@ -4,15 +4,30 @@ import { drizzle } from 'drizzle-orm/neon-http'
 import { neon } from '@neondatabase/serverless'
 import * as schema from './schema'
 
-const databaseUrl = process.env.DATABASE_URL
+type Database = ReturnType<typeof drizzle>
 
-if (!databaseUrl) {
-  throw new Error('DATABASE_URL is required for server-side database access.')
+let database: Database | undefined
+
+function getDatabase(): Database {
+  if (database) return database
+
+  const databaseUrl = process.env.DATABASE_URL
+  if (!databaseUrl) {
+    throw new Error('DATABASE_URL is required for server-side database access. Add it to the deployment environment.')
+  }
+
+  database = drizzle({ client: neon(databaseUrl), schema })
+  return database
 }
 
-const client = neon(databaseUrl)
-
-export const db = drizzle({ client, schema })
+// Defer database setup until a query runs. Next.js inspects route modules during
+// builds, when runtime-only secrets and database URLs may not be configured.
+export const db = new Proxy({} as Database, {
+  get(_target, property) {
+    const value = Reflect.get(getDatabase(), property)
+    return typeof value === 'function' ? value.bind(getDatabase()) : value
+  },
+})
 
 const MAX_ATTEMPTS = 3
 const INITIAL_RETRY_DELAY_MS = 500
